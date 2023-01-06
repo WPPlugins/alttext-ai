@@ -1,10 +1,10 @@
-=== AltText.ai - Automatically generate image alt text for SEO and accessibility  ===
+=== Alt Text AI - Automatically generate image alt text for SEO and accessibility  ===
 Contributors: alttextai
 Donate link: https://alttext.ai/
 Tags: image alt text, image caption, alternative text, alt text, bulk image alt text, seo, optimize image, optimize seo, accessibility, machine learning, ai, image to text, media library
 Requires at least: 4.4.0
 Tested up to: 6.1.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Terms of use: https://alttext.ai/terms
