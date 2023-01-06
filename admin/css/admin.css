@@ -1,0 +1,81 @@
+@media screen and (min-width: 783px) {
+  .form-table--atai {
+    max-width: 740px;
+  }
+}
+
+.form-table--atai #atai_error_logs {
+  max-width: 100%;
+  height: 300px;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #8c8f94;
+  background: rgba(255, 255, 255, .5);
+  border-color: rgba(220, 220, 222, .75);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 4%);
+  color: rgba(44, 51, 56, .5);
+  overflow: auto;
+  line-height: 1.42857143;
+}
+
+@media screen and (min-width: 300px) and (max-width: 782px) {
+  .input--api-key {
+    display: inline-block !important;
+    width: calc(100% - 115px) !important;
+  }
+
+  .input--api-key:disabled {
+    width: calc(100% - 131px) !important;
+  }
+}
+
+.atai-bulk-generate__progress {
+  display: flex;
+  height: 1rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  background-color: #fff;
+  border-radius: 0.25rem;
+}
+
+.atai-bulk-generate__progress-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  background-color: #6260f6;
+  transition: width 0.6s ease;
+}
+
+.atai-bulk-generate__progress-bar-striped {
+  background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+  background-size: 1rem 1rem;
+}
+
+@keyframes progress-bar-stripes {
+  0% {
+    background-position: 1rem 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.atai-bulk-generate__progress-bar-animated {
+  -webkit-animation: progress-bar-stripes 1s linear infinite;
+  animation: progress-bar-stripes 1s linear infinite;
+  animation-duration: 1s;
+  animation-timing-function: linear;
+  animation-delay: 0s;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+  animation-fill-mode: none;
+  animation-play-state: running;
+  animation-name: progress-bar-stripes;
+}

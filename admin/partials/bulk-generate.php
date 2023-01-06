@@ -1,0 +1,115 @@
+<?php
+/**
+ * This file is used to markup the bulk generate page of the plugin.
+ *
+ * @link       https://alttext.ai
+ * @since      1.0.0
+ *
+ * @package    ATAI
+ * @subpackage ATAI/admin/partials
+ */
+?>
+
+<?php  if ( ! defined( 'WPINC' ) ) die; ?>
+
+<div class="wrap">
+  <h2><?php esc_html_e( 'Bulk Generate Alt Text', 'alttext-ai' ); ?></h2>
+
+  <?php
+    $args = array(
+      'post_type'       => 'attachment',
+      'post_status'     => 'inherit',
+      'post_mime_type'  => 'image',
+      'posts_per_page'  => -1,
+      'fields'          => 'ids',
+    );
+
+    // Count of all images in the media gallery
+    $all_images_count = ( new WP_Query( $args ) )->found_posts;
+
+    // Images without alt text
+    $args['fields'] = 'all';
+    $args['meta_query'] = array(
+      'relation'  => 'OR',
+      array(
+        'key'       => '_wp_attachment_image_alt',
+        'compare'   => 'NOT EXISTS',
+      ),
+      array(
+        'key'       => '_wp_attachment_image_alt',
+        'value'     => '',
+        'compare'   => '=',
+      ),
+    );
+
+    $args = apply_filters( 'atai_bulk_generate_query_args', $args );
+
+    $images = new WP_Query( $args );
+    $images_count = $images->found_posts;
+  ?>
+
+  <p><?php printf( esc_html__( 'Total Images: %d', 'alttext-ai' ), (int) $all_images_count ); ?></p>
+  <p><?php printf( esc_html__( 'Images missing alt text: %d', 'alttext-ai' ), (int) $images_count ); ?></p>
+
+  <?php if ( $this->account ) : ?>
+    <p><?php printf( esc_html__( 'Available credits: %d', 'alttext-ai' ), (int) $this->account['available'] ); ?></p>
+  <?php endif; ?>
+
+  <?php if ( ! $this->account || ! $this->account['available'] ) : ?>
+    <p>
+      <?php
+        printf (
+          wp_kses(
+            __( 'You have no credits available. Go to <a href="%s" target="_blank">upgrade your plan</a> to get more credits.', 'alttext-ai' ),
+            array( 'a' => array( 'href' => array(), 'target' => array() ) )
+          ),
+          esc_url( 'https://alttext.ai/subscriptions' )
+        );
+      ?>
+    </p>
+  <?php elseif ( $images_count === 0 ) : ?>
+    <p>
+      <button class="button button-hero" style="pointer-events: none;">
+        <?php esc_html_e( 'Nice job! All your images have alt text!', 'alttext-ai' ); ?>
+      </button>
+    </p>
+  <?php elseif ( $images_count !== 0 ) : ?>
+    <p>
+      <button class="button button-primary button-hero" data-bulk-generate-start>
+        <?php printf( esc_html__( 'Generate Alt Text For All %d Images', 'alttext-ai' ), (int) $images_count ); ?>
+      </button>
+    </p>
+  <?php endif; ?>
+
+  <div style="display: none;" data-bulk-generate-progress-wrapper>
+    <hr>
+    <h3><?php esc_html_e( 'Update in progress (Please keep this page open until the update completes)', 'alttext-ai' ); ?></h3>
+
+    <div class="atai-bulk-generate__progress">
+      <div
+        class="atai-bulk-generate__progress-bar atai-bulk-generate__progress-bar-striped atai-bulk-generate__progress-bar-animated"
+        role="progressbar"
+        data-max="<?php echo (int) $images_count; ?>"
+        data-current="0"
+        style="width: 0.5%"
+        data-bulk-generate-progress-bar
+      ></div>
+    </div>
+
+    <p>
+      <?php
+        printf(
+          esc_html__( '%s / %d images processed', 'alttext-ai' ),
+          '<span data-bulk-generate-progress-current>0</span>',
+          (int) $images_count
+        );
+      ?>
+    </p>
+
+    <p>
+      <button class="button" onclick="window.location.reload();">
+        <?php esc_html_e( 'Cancel', 'alttext-ai' ); ?>
+      </button>
+    </p>
+  </div>
+</div>

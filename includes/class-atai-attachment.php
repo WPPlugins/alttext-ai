@@ -1,0 +1,185 @@
+<?php
+/**
+ * The file that handles attachment/image logic.
+ *
+ *
+ * @link       https://alttext.ai
+ * @since      1.0.0
+ *
+ * @package    ATAI
+ * @subpackage ATAI/includes
+ */
+
+/**
+ * The attachment handling class.
+ *
+ * This is used to handle operations related to attachments.
+ *
+ *
+ * @since      1.0.0
+ * @package    ATAI
+ * @subpackage ATAI/includes
+ * @author     AltText.ai <info@alttext.ai>
+ */
+class ATAI_Attachment {
+  /**
+   * Generate alt text for an image/attachment.
+   *
+   * @since 1.0.0
+   * @access public
+   *
+   * @param integer $attachment_id  ID of the attachment.
+   */
+  public function generate_alt( $attachment_id ) {
+    $api_key = ATAI_Utility::get_api_key();
+
+    // Bail early if no API key
+    if ( empty( $api_key ) ) {
+      return false;
+    }
+
+    $meta                   = wp_get_attachment_metadata( $attachment_id );
+    $store_attachment_meta  = apply_filters( 'atai_store_attachment_meta', true );
+
+    if ( empty( $meta ) ) {
+      $file = get_attached_file( $attachment_id );
+
+      if ( file_exists( $file ) ) {
+        $meta = wp_generate_attachment_metadata( $attachment_id, $file );
+      }
+    }
+
+    $width    = $meta['width'];
+    $height   = $meta['height'];
+    $size     = filesize( get_attached_file( $attachment_id ) ) / pow(1024, 2); // in MBs
+    $type     = wp_check_filetype( $meta['file'] );
+
+    if ( $width < 50 || $height < 50 || $size > 4 || ! in_array( $type['ext'], [ 'jpg', 'jpeg', 'png', 'gif', 'bmp' ] ) ) {
+      if ( $store_attachment_meta ) {
+        update_post_meta( $attachment_id, '_atai_date', date( 'Y-m-d H:i:s' ) );
+        update_post_meta( $attachment_id, '_atai_status', 'skipped' );
+      }
+
+      $attachment_edit_url = get_edit_post_link( $attachment_id );
+      ATAI_Utility::log_error(
+        sprintf(
+          '<a href="%s" target="_blank">Image #%d</a>: %s',
+          esc_url( $attachment_edit_url ),
+          (int) $attachment_id,
+          esc_html__( 'Not eligible.', 'alttext-ai' )
+        )
+      );
+
+      return false;
+    }
+
+    $attachment_url = wp_get_attachment_image_url( $attachment_id, 'full' );
+    $attachment_url = apply_filters( 'atai_attachment_url', $attachment_url, $attachment_id );
+
+    $api        = new ATAI_API( $api_key );
+    $response   = $api->create_image( $attachment_id, $attachment_url );
+
+    if ( ! is_array( $response ) ) {
+      if ( $store_attachment_meta ) {
+        update_post_meta( $attachment_id, '_atai_status', 'error' );
+        update_post_meta( $attachment_id, '_atai_date', date( 'Y-m-d H:i:s' ) );
+      }
+
+      return $response;
+    }
+
+    if ( $store_attachment_meta ) {
+      update_post_meta( $attachment_id, '_atai_status', 'success' );
+      update_post_meta( $attachment_id, '_atai_asset_id', $response['asset_id'] );
+      update_post_meta( $attachment_id, '_atai_date', date( 'Y-m-d H:i:s' ) );
+    }
+
+    update_post_meta( $attachment_id, '_wp_attachment_image_alt', $response['alt_text'] );
+
+    return true;
+  }
+
+  /**
+   * Generate alt text for newly added image/attachment
+   *
+   * @since 1.0.0
+   * @access public
+   *
+   * @param integer $attachment_id ID of the newly uploaded image/attachment
+   */
+  public function add_attachment( $attachment_id ) {
+    if ( get_option( 'atai_enabled', 'yes' ) === 'no' ) {
+      return;
+    }
+
+    $this->generate_alt( $attachment_id );
+  }
+
+  /**
+   * Generate alt text in bulk
+   *
+   * @since 1.0.0
+   * @access public
+   */
+  public function bulk_generate() {
+    check_ajax_referer( 'atai_bulk_generate', 'security' );
+
+    $images_successful  = 0;
+    $args               = array(
+      'post_type' => 'attachment',
+      'post_status' => 'inherit',
+      'post_mime_type' => 'image',
+      'posts_per_page' => 5,
+      'fields' => 'ids',
+      'meta_query' => array(
+        'relation' => 'OR',
+        array(
+          'key' => '_wp_attachment_image_alt',
+          'compare' => 'NOT EXISTS',
+        ),
+        array(
+          'key' => '_wp_attachment_image_alt',
+          'value' => '',
+          'compare' => '=',
+        ),
+      ),
+    );
+
+    $args     = apply_filters( 'atai_bulk_generate_query_args', $args );
+    $images   = new WP_Query( $args );
+
+    if ( ! $images->have_posts() ) {
+      wp_send_json( array(
+        'status' => 'success',
+        'message' => __( 'No images to process.', 'alttext-ai' ),
+        'count' => 0,
+        'recursive' => false
+      ));
+    }
+
+    while ( $images->have_posts() ) {
+      $images->the_post();
+      $response = $this->generate_alt( get_the_ID() );
+
+      if ( $response === 'insufficient_credits' ) {
+        wp_send_json( array(
+          'status'      => 'success',
+          'message'     => __( 'Images successfully updated.', 'alttext-ai' ),
+          'count'       => $images_successful,
+          'recursive'   => false
+        ));
+      }
+
+      if ( $response === true ) {
+        $images_successful++;
+      }
+    }
+
+    wp_send_json( array(
+      'status'      => 'success',
+      'message'     => __( 'Images successfully updated.', 'alttext-ai' ),
+      'count'       => $images_successful,
+      'recursive'   => ( ( $images->found_posts > $images->post_count ) || ( $images->post_count > $images_successful ) )
+    ));
+  }
+}

@@ -1,0 +1,55 @@
+=== AltText.ai - Automatically generate image alt text for SEO and accessibility  ===
+Contributors: alttextai
+Donate link: https://alttext.ai/
+Tags: image alt text, image caption, alternative text, alt text, bulk image alt text, seo, optimize image, optimize seo, accessibility, machine learning, ai, image to text, media library
+Requires at least: 4.4.0
+Tested up to: 6.1.1
+Stable tag: 1.0.1
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Terms of use: https://alttext.ai/terms
+
+Automatically sets the descriptive alt text of your images. Boosts your SEO and accessibility.
+
+== Description ==
+
+### AltText.ai automatically generates alt text for your images using the latest AI computer vision and deep learning technology.
+
+#### Improve your SEO and increase accessibility with our deep learning AI to convert an image to alt text.**
+
+**Automatic:** Every image uploaded is analyzed and alt text added automatically to the image properties.
+
+**Full Control:** You can always manually update and edit the generated alt text.
+
+**Bulk Update:** Use our Bulk Updater to automatically add alt text to existing images in your library.
+
+**Try for FREE:** No credit card needed to sign up for a trial plan.
+
+== Installation ==
+
+1. **Visit** Plugins > Add New
+2. **Search** for "Alt Text AI"
+3. **Install and Activate** Alt Text AI from your Plugins page
+4. **Visit** [https://alttext.ai](https://alttext.ai?utm_source=wp&utm_medium=dl) to sign up for a free trial or paid plan.
+5. **Link** your account by copying your API key into the Alt Text AI plugin settings page.
+6. **Upload** an image to have alt text generated automatically!
+
+== Frequently Asked Questions ==
+
+See [our FAQ](https://alttext.ai/faq?utm_source=wp&utm_medium=dl) for answers to our most common questions.
+
+== Screenshots ==
+
+1. Alt Text is automatically added when you upload an image.
+2. Add your API key on the settings page. You will see your current plan and usage.
+3. The Bulk Update tool can be used to generate alt text for images already in your library.
+
+== Changelog ==
+
+= 1.0.1 =
+Fix: Send scaled image when uploading new image
+
+= 1.0.0 =
+Initial version.
+
+== Upgrade Notice ==
