@@ -13,10 +13,11 @@
  *
  * @wordpress-plugin
  * Plugin Name:       AltText.ai
- * Plugin URI:        https://alttext.ai
+ * Plugin URI:        https://alttext.ai/product
  * Description:       Automatically generate image alt text with AltText.ai.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Author:            AltText.ai
+ * Author URI:        https://alttext.ai
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:       alttext-ai
@@ -33,7 +34,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'ATAI_VERSION', '1.0.1' );
+define( 'ATAI_VERSION', '1.0.2' );
 
 /**
  * The code that runs during plugin activation.

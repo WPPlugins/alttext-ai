@@ -4,7 +4,7 @@ Donate link: https://alttext.ai/
 Tags: image alt text, image caption, alternative text, alt text, bulk image alt text, seo, optimize image, optimize seo, accessibility, machine learning, ai, image to text, media library
 Requires at least: 4.4.0
 Tested up to: 6.1.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Terms of use: https://alttext.ai/terms
@@ -13,9 +13,9 @@ Automatically sets the descriptive alt text of your images. Boosts your SEO and 
 
 == Description ==
 
-### AltText.ai automatically generates alt text for your images using the latest AI computer vision and deep learning technology.
+AltText.ai automatically generates alt text for your images using the latest AI computer vision and deep learning technology.
 
-#### Improve your SEO and increase accessibility with our deep learning AI to convert an image to alt text.**
+#### Improve your SEO and increase accessibility with our deep learning AI to convert an image to alt text.
 
 **Automatic:** Every image uploaded is analyzed and alt text added automatically to the image properties.
 
@@ -45,6 +45,9 @@ See [our FAQ](https://alttext.ai/faq?utm_source=wp&utm_medium=dl) for answers to
 3. The Bulk Update tool can be used to generate alt text for images already in your library.
 
 == Changelog ==
+
+= 1.0.2 =
+Update some text styling.
 
 = 1.0.1 =
 Fix: Send scaled image when uploading new image
