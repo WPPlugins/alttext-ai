@@ -152,10 +152,15 @@ class ATAI_Settings {
       return false;
     }
 
-    if ( ! ( new ATAI_API( $api_key ) )->get_account() ) {
+    $api = new ATAI_API( $api_key );
+
+    if ( ! $api->get_account() ) {
       add_settings_error( 'invalid-api-key', '', esc_html__( 'Your API key is not valid.', 'alttext-ai' ) );
       return false;
     }
+
+    // Register webhook
+    $api->send_webhook_url();
 
     return $api_key;
   }

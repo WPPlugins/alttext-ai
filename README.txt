@@ -4,7 +4,7 @@ Donate link: https://alttext.ai/
 Tags: image alt text, image caption, alternative text, alt text, bulk image alt text, seo, optimize image, optimize seo, accessibility, machine learning, ai, image to text, media library
 Requires at least: 4.4.0
 Tested up to: 6.1.1
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Terms of use: https://alttext.ai/terms
@@ -45,6 +45,8 @@ See [our FAQ](https://alttext.ai/faq?utm_source=wp&utm_medium=dl) for answers to
 3. The Bulk Update tool can be used to generate alt text for images already in your library.
 
 == Changelog ==
+= 1.0.5 =
+Add support for human-reviewed images.
 
 = 1.0.4 =
 Better bulk update error handling.

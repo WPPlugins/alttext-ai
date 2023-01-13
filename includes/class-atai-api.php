@@ -190,4 +190,124 @@ class ATAI_API {
 
     return $response_body;
   }
+
+  /**
+   * Register API endpoint for webhook notification callback
+   *
+   * @since 1.0.5
+   * @access public
+   */
+  public function register_webhook_endpoint() {
+    register_rest_route( 'alttext-ai', '/notification', array(
+      'methods' => 'POST',
+      'callback' => [ $this, 'handle_webhook_notification' ],
+      'permission_callback' => '__return_true',
+    ) );
+  }
+
+  /**
+   * Register webhook notification callback URL in AltText.ai.
+   *
+   * @since 1.0.5
+   * @access public
+   */
+  public function send_webhook_url() {
+    $webhook_url = get_rest_url( null, 'alttext-ai/notification' );
+
+    $body = wp_json_encode( array(
+      'account' => array(
+        'webhook_url' => $webhook_url
+      )
+    ) );
+
+    $response = wp_remote_request(
+      $this->base_url . '/account',
+      array(
+        'method'        => 'PUT',
+        'headers'       => array(
+          'Content-Type'  => 'application/json',
+          'X-Api-Key'     => $this->api_key
+        ),
+        'body'          => $body
+      )
+    );
+
+    if ( ! is_array( $response ) || is_wp_error( $response ) ) {
+      return false;
+    }
+
+    $response_code = wp_remote_retrieve_response_code( $response );
+
+    /**
+     * Response code is not 2xx
+     */
+    if ( substr( $response_code, 0, 1 ) != '2' ) {
+      return false;
+    }
+
+    $response = json_decode( wp_remote_retrieve_body( $response ), true );
+
+    if ( is_array( $response['errors'] ) && count( $response['errors'] ) ) {
+      if ( isset( $response['webhook_url'] ) ) {
+        return 'Invalid webhook URL.';
+      }
+
+      return false;
+    }
+
+    return $response['webhook_url'] === $webhook_url;
+  }
+
+  /**
+   * Handle payload sent by AltText.ai webhook notification
+   *
+   * @since 1.0.5
+   * @access public
+   *
+   * @param WP_REST_Request $request  The webhook notification request object
+   */
+  public function handle_webhook_notification( WP_REST_Request $request ) {
+    $notification = $request->get_json_params();
+
+    if ( $notification['event'] !== 'reviewed' ) {
+      return array(
+        'status' => 'error',
+        'message' => 'Invalid event.',
+      );
+    }
+
+    $args = array(
+      'post_type' => 'attachment',
+      'post_status' => 'inherit',
+      'fields' => 'ids',
+      'posts_per_page' => 1,
+      'meta_query' => array(
+        array(
+          'key' => '_atai_asset_id',
+          'value' => $notification['data']['images'][0]['asset_id'],
+        )
+      )
+    );
+    $attachments = new WP_Query( $args );
+
+    if ( ! $attachments->have_posts() ) {
+      return array(
+        'status' => 'error',
+        'message' => 'No image found.',
+      );
+    }
+
+    $attachment_id = null;
+
+    while ( $attachments->have_posts() ) {
+      $attachments->the_post();
+      $attachment_id = get_the_ID();
+      update_post_meta( $attachment_id, '_wp_attachment_image_alt', $notification['data']['images'][0]['alt_text'] );
+    }
+
+    return array(
+      'status' => 'success',
+      'message' => 'Updated Image #' . $attachment_id,
+    );
+  }
 }

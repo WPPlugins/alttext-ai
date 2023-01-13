@@ -75,6 +75,7 @@ class ATAI {
 		$this->load_dependencies();
 		$this->set_locale();
 		$this->define_admin_hooks();
+		$this->define_public_hooks();
 	}
 
 	/**
@@ -176,6 +177,19 @@ class ATAI {
     $this->loader->add_action( 'add_attachment', $attachment, 'add_attachment', 10, 1 );
     $this->loader->add_action( 'wp_ajax_atai_bulk_generate', $attachment, 'bulk_generate' );
   }
+
+  /**
+	 * Register all of the hooks related to the public-facing functionality
+	 * of the plugin.
+	 *
+	 * @since    1.0.5
+	 * @access   private
+	 */
+	private function define_public_hooks() {
+		$api = new ATAI_API( null );
+
+    $this->loader->add_action( 'rest_api_init', $api, 'register_webhook_endpoint' );
+	}
 
 	/**
 	 * Run the loader to execute all of the hooks with WordPress.
