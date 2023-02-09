@@ -15,3 +15,8 @@
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
+
+delete_option( 'atai_api_key' );
+delete_option( 'atai_error_logs' );
+delete_option( 'atai_public' );
+delete_option( 'atai_enabled' );

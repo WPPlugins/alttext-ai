@@ -97,7 +97,7 @@ class ATAI_API {
   }
 
   /**
-   * Generate alt text for image.
+   * Get alt text for image.
    *
    * @since 1.0.0
    * @access public
@@ -106,11 +106,21 @@ class ATAI_API {
    * @param string  $attachment_url  URL of the image to request alt text for.
    */
   public function create_image( $attachment_id, $attachment_url ) {
-    $body = wp_json_encode( array(
-      'image' => array(
-        'url' => $attachment_url
-      )
-    ) );
+    if ( get_option( 'atai_public', 'yes' ) === 'yes' ) {
+      // If the site is public, get ALT by sending the image URL to the server
+      $body = array(
+        'image' => array(
+          'url' => $attachment_url
+        )
+      );
+    } else {
+      // If the site is private, get ALT by sending the image file (base64) to the server
+      $body = array(
+        'image' => array(
+          'raw' => base64_encode( file_get_contents( get_attached_file( $attachment_id ) ) )
+        )
+      );
+    }
 
     $response = wp_remote_post(
       $this->base_url . '/images',
@@ -119,7 +129,7 @@ class ATAI_API {
           'Content-Type'  => 'application/json',
           'X-Api-Key'     => $this->api_key
         ),
-        'body'          => $body
+        'body'          => wp_json_encode( $body )
       )
     );
 
@@ -211,8 +221,12 @@ class ATAI_API {
    * @since 1.0.5
    * @access public
    */
-  public function send_webhook_url() {
-    $webhook_url = get_rest_url( null, 'alttext-ai/notification' );
+  public function send_webhook_url( $action = 'register' ) {
+    $webhook_url = '';
+
+    if ( $action === 'register' ) {
+      $webhook_url = get_rest_url( null, 'alttext-ai/notification' );
+    }
 
     $body = wp_json_encode( array(
       'account' => array(

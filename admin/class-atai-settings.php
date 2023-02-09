@@ -147,11 +147,6 @@ class ATAI_Settings {
       return $api_key;
     }
 
-    if ( ! is_ssl() ) {
-      add_settings_error( 'http-not-supported', '', esc_html__( 'Your WordPress does not have SSL installed. AltText.ai supports HTTPS only.', 'alttext-ai' ) );
-      return false;
-    }
-
     $api = new ATAI_API( $api_key );
 
     if ( ! $api->get_account() ) {
@@ -160,7 +155,9 @@ class ATAI_Settings {
     }
 
     // Register webhook
-    $api->send_webhook_url();
+    if ( get_option( 'atai_public', 'yes' ) === 'yes' ) {
+      $api->send_webhook_url();
+    }
 
     return $api_key;
   }
@@ -198,6 +195,39 @@ class ATAI_Settings {
     }
 
     update_option( 'atai_enabled',  $state );
+
+    wp_send_json( array(
+      'status'    => 'success',
+      'message'   => __( 'Successfully updated.', 'alttext-ai' ),
+    ) );
+  }
+
+  /**
+   * Update toggle-based option
+   *
+   * @since 1.0.6
+   * @access public
+   */
+  public function update_toggle_option() {
+    check_ajax_referer( 'atai_update_toggle', 'security' );
+
+    $option = sanitize_key( $_REQUEST['option'] );
+    $state = sanitize_key( $_REQUEST['state'] ) ?? 'yes';
+
+    if ( ! in_array( $state, ['yes', 'no'] ) ) {
+      wp_send_json( array(
+        'status'    => 'error',
+        'message'   => __( 'Invalid state provided.', 'alttext-ai' ),
+      ) );
+    }
+
+    update_option( 'atai_' . $option,  $state );
+
+    if ( $option === 'public' ) {
+      // Register or delete webhook, based on the state
+      $api = new ATAI_API( ATAI_Utility::get_api_key() );
+      $api->send_webhook_url( $state === 'yes' ? 'register' : 'delete' );
+    }
 
     wp_send_json( array(
       'status'    => 'success',

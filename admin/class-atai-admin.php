@@ -69,7 +69,7 @@ class ATAI_Admin {
     wp_localize_script( $this->plugin_name, 'wp_atai', array(
       'ajax_url'                  => admin_url( 'admin-ajax.php' ),
       'security_bulk_generate'    => wp_create_nonce( 'atai_bulk_generate' ),
-      'security_enable'           => wp_create_nonce( 'atai_enabled' ),
+      'security_update_toggle'    => wp_create_nonce( 'atai_update_toggle' ),
     ) );
 	}
 }

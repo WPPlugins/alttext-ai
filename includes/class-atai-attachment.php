@@ -134,12 +134,12 @@ class ATAI_Attachment {
       'meta_query' => array(
         'relation' => 'OR',
         array(
-          'key' => '_wp_attachment_image_alt',
+          'key'     => '_wp_attachment_image_alt',
           'compare' => 'NOT EXISTS',
         ),
         array(
-          'key' => '_wp_attachment_image_alt',
-          'value' => '',
+          'key'     => '_wp_attachment_image_alt',
+          'value'   => '',
           'compare' => '=',
         ),
       ),
@@ -175,11 +175,21 @@ class ATAI_Attachment {
       }
     }
 
+    $recursive = true;
+
+    if ( ( $images->found_posts === $images->post_count ) && ( $images->post_count === $images_successful ) ) {
+      $recursive = false;
+    }
+
+    if ( $images_successful === 0 ) {
+      $recursive = false;
+    }
+
     wp_send_json( array(
       'status'      => 'success',
       'message'     => __( 'Images successfully updated.', 'alttext-ai' ),
       'count'       => $images_successful,
-      'recursive'   => ( ( $images->found_posts > $images->post_count ) || ( $images->post_count > $images_successful ) )
+      'recursive'   => $recursive
     ));
   }
 }

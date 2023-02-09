@@ -125,6 +125,37 @@
 
         <tr>
           <th scope="row">
+            <?php esc_html_e( 'Public?', 'alttext-ai' ); ?>
+          </th>
+
+          <td>
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  id="atai_public"
+                  <?php echo ( get_option( 'atai_public', 'yes' ) === 'yes' ) ? 'checked' : null; ?>
+                  data-atai-settings-toggle
+                  data-atai-option-name="public"
+                >
+                <?php esc_html_e( 'This site is reachable over the internet', 'alttext-ai' ); ?>
+              </label>
+            </div>
+
+            <div>
+              <p>
+                Check this box to allow AltText.ai to analyze site images via URLs. If this site is private,
+                then uncheck this box to allow images to be uploaded for analysis. Note: Private sites will not work
+                with our Human Reviews feature.
+              </p>
+            </div>
+
+            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
+          </td>
+        </tr>
+
+        <tr>
+          <th scope="row">
             <?php esc_html_e( 'Enabled?', 'alttext-ai' ); ?>
           </th>
 
@@ -134,12 +165,13 @@
                 type="checkbox"
                 id="atai_enabled"
                 <?php echo ( get_option( 'atai_enabled', 'yes' ) === 'yes' ) ? 'checked' : null; ?>
-                data-atai-settings-enable
+                data-atai-settings-toggle
+                data-atai-option-name="enabled"
               >
               <?php esc_html_e( 'Automatically generate alt text for new images.', 'alttext-ai' ); ?>
             </label>
 
-            <p style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
+            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
           </td>
         </tr>
 
@@ -166,7 +198,7 @@
               <?php
                 printf(
                   wp_kses(
-                    __( 'Go to <a href="%s" target="_blank">Your Account</a>.', 'alttext-ai' ),
+                    __( 'Go to <a href="%s" target="_blank">My Account</a>.', 'alttext-ai' ),
                     array( 'a' => array( 'href' => array(), 'target' => array() ) )
                   ),
                   esc_url( 'https://alttext.ai/account/edit' )

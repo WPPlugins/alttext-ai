@@ -28,8 +28,6 @@ class ATAI_Deactivator {
 	 * @since    1.0.0
 	 */
 	public static function deactivate() {
-    delete_option( 'atai_api_key' );
-    delete_option( 'atai_error_logs' );
-    delete_option( 'atai_enabled' );
+
 	}
 }

@@ -169,7 +169,7 @@ class ATAI {
     $this->loader->add_action( 'admin_menu', $settings, 'register_settings_pages' );
 		$this->loader->add_action( 'admin_init', $settings, 'register_settings' );
     $this->loader->add_action( 'admin_init', $settings, 'clear_error_logs' );
-    $this->loader->add_action( 'wp_ajax_atai_update_enable', $settings, 'update_enable_option' );
+    $this->loader->add_action( 'wp_ajax_atai_update_toggle_option', $settings, 'update_toggle_option' );
 
     $this->loader->add_filter( 'pre_update_option_atai_api_key', $settings, 'save_api_key', 10, 2 );
 

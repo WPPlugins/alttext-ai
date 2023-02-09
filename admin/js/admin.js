@@ -1,7 +1,7 @@
 (function ($) {
   'use strict';
 
-  window.atai = window.atai || {};
+  window.atai = window.atai || { intervals: {} };
 
   function bulkGenerateAJAX() {
     $.ajax({
@@ -42,30 +42,32 @@
     bulkGenerateAJAX();
   });
 
-  $('[data-atai-settings-enable]').on('change', function () {
+  $('[data-atai-settings-toggle]').on('change', function () {
     const $this = $(this);
+    const optionName = this.dataset.ataiOptionName;
     const state = this.checked ? 'yes' : 'no';
 
-    if (window.atai.enable_interval) {
-      clearTimeout(window.atai.enable_interval);
-      window.atai.enable_interval = null;
+    if (window.atai.intervals[optionName]) {
+      clearTimeout(window.atai.intervals[optionName]);
+      window.atai.intervals[optionName] = null;
     }
 
     $.ajax({
       type: 'post',
       dataType: 'json',
       data: {
-        'action': 'atai_update_enable',
-        'security': wp_atai.security_enable,
+        'action': 'atai_update_toggle_option',
+        'security': wp_atai.security_update_toggle,
+        'option': optionName,
         'state': state,
       },
       url: wp_atai.ajax_url,
       success: function () {
-        const messageEl = $this.parent().next();
-        messageEl.css('visibility', 'visible');
+        const noticeEl = $this.closest('td').find('.atai-toggle-notice');
+        noticeEl.css('visibility', 'visible');
 
-        window.atai.enable_interval = setTimeout(function () {
-          messageEl.css('visibility', 'hidden');
+        window.atai.intervals[optionName] = setTimeout(function () {
+          noticeEl.css('visibility', 'hidden');
         }, 3000);
       }
     });

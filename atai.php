@@ -15,7 +15,7 @@
  * Plugin Name:       AltText.ai
  * Plugin URI:        https://alttext.ai/product
  * Description:       Automatically generate image alt text with AltText.ai.
- * Version:           1.0.5
+ * Version:           1.0.6
  * Author:            AltText.ai
  * Author URI:        https://alttext.ai
  * License:           GPL-2.0+
@@ -34,7 +34,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'ATAI_VERSION', '1.0.5' );
+define( 'ATAI_VERSION', '1.0.6' );
 
 /**
  * The code that runs during plugin activation.
@@ -55,7 +55,7 @@ function deactivate_atai() {
 }
 
 // register_activation_hook( __FILE__, 'activate_atai' );
-register_deactivation_hook( __FILE__, 'deactivate_atai' );
+// register_deactivation_hook( __FILE__, 'deactivate_atai' );
 
 /**
  * The core plugin class that is used to define internationalization,
