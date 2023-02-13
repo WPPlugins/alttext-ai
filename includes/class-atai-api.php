@@ -109,6 +109,7 @@ class ATAI_API {
     if ( get_option( 'atai_public', 'yes' ) === 'yes' ) {
       // If the site is public, get ALT by sending the image URL to the server
       $body = array(
+        'lang' => get_option( 'atai_lang', 'en' ),
         'image' => array(
           'url' => $attachment_url
         )
@@ -116,6 +117,7 @@ class ATAI_API {
     } else {
       // If the site is private, get ALT by sending the image file (base64) to the server
       $body = array(
+        'lang' => get_option( 'atai_lang', 'en' ),
         'image' => array(
           'raw' => base64_encode( file_get_contents( get_attached_file( $attachment_id ) ) )
         )

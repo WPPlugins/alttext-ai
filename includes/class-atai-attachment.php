@@ -66,7 +66,7 @@ class ATAI_Attachment {
           '<a href="%s" target="_blank">Image #%d</a>: %s',
           esc_url( $attachment_edit_url ),
           (int) $attachment_id,
-          esc_html__( 'Not eligible.', 'alttext-ai' )
+          esc_html__( 'Not eligible. Check minimum dimensions/max size/file type.', 'alttext-ai' )
         )
       );
 

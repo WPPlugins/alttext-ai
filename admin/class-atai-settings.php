@@ -214,13 +214,6 @@ class ATAI_Settings {
     $option = sanitize_key( $_REQUEST['option'] );
     $state = sanitize_key( $_REQUEST['state'] ) ?? 'yes';
 
-    if ( ! in_array( $state, ['yes', 'no'] ) ) {
-      wp_send_json( array(
-        'status'    => 'error',
-        'message'   => __( 'Invalid state provided.', 'alttext-ai' ),
-      ) );
-    }
-
     update_option( 'atai_' . $option,  $state );
 
     if ( $option === 'public' ) {

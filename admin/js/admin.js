@@ -45,7 +45,12 @@
   $('[data-atai-settings-toggle]').on('change', function () {
     const $this = $(this);
     const optionName = this.dataset.ataiOptionName;
-    const state = this.checked ? 'yes' : 'no';
+    var state;
+    if (this.type == 'checkbox') {
+      state = this.checked ? 'yes' : 'no';
+    } else {
+      state = this.value;
+    }
 
     if (window.atai.intervals[optionName]) {
       clearTimeout(window.atai.intervals[optionName]);
