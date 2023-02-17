@@ -129,7 +129,8 @@ class ATAI_Attachment {
       'post_type' => 'attachment',
       'post_status' => 'inherit',
       'post_mime_type' => 'image',
-      'posts_per_page' => 5,
+      'posts_per_page' => $_REQUEST['posts_per_page'] ?? 3,
+      'offset' => $_REQUEST['offset'] ?? 0,
       'fields' => 'ids',
       'meta_query' => array(
         'relation' => 'OR',
@@ -152,7 +153,8 @@ class ATAI_Attachment {
       wp_send_json( array(
         'status' => 'success',
         'message' => __( 'No images to process.', 'alttext-ai' ),
-        'count' => 0,
+        'process_count'   => 0,
+        'success_count'   => 0,
         'recursive' => false
       ));
     }
@@ -165,7 +167,8 @@ class ATAI_Attachment {
         wp_send_json( array(
           'status'      => 'success',
           'message'     => __( 'Images successfully updated.', 'alttext-ai' ),
-          'count'       => $images_successful,
+          'process_count'   => $images->post_count,
+          'success_count'   => $images_successful,
           'recursive'   => false
         ));
       }
@@ -181,15 +184,12 @@ class ATAI_Attachment {
       $recursive = false;
     }
 
-    if ( $images_successful === 0 ) {
-      $recursive = false;
-    }
-
     wp_send_json( array(
-      'status'      => 'success',
-      'message'     => __( 'Images successfully updated.', 'alttext-ai' ),
-      'count'       => $images_successful,
-      'recursive'   => $recursive
+      'status'          => 'success',
+      'message'         => __( 'Images successfully updated.', 'alttext-ai' ),
+      'process_count'   => $images->post_count,
+      'success_count'   => $images_successful,
+      'recursive'       => $recursive
     ));
   }
 }

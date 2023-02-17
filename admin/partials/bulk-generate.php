@@ -91,6 +91,7 @@
         role="progressbar"
         data-max="<?php echo (int) $images_count; ?>"
         data-current="0"
+        data-successful="0"
         style="width: 0.5%"
         data-bulk-generate-progress-bar
       ></div>
@@ -99,16 +100,23 @@
     <p>
       <?php
         printf(
-          esc_html__( '%s / %d images processed', 'alttext-ai' ),
+          esc_html__( '%s / %d images processed (%s successful)', 'alttext-ai' ),
           '<span data-bulk-generate-progress-current>0</span>',
-          (int) $images_count
+          (int) $images_count,
+          '<span data-bulk-generate-progress-successful>0</span>'
         );
       ?>
     </p>
 
     <p>
-      <button class="button" onclick="window.location.reload();">
+      <button class="button" data-bulk-generate-cancel onclick="window.location.reload();">
         <?php esc_html_e( 'Cancel', 'alttext-ai' ); ?>
+      </button>
+    </p>
+
+    <p>
+      <button class="button button-primary button-hero" data-bulk-generate-finished onclick="window.location.reload();" style="display: none;">
+        <?php esc_html_e( 'Done', 'alttext-ai' ); ?>
       </button>
     </p>
   </div>
