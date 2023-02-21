@@ -174,8 +174,10 @@ class ATAI {
     $this->loader->add_filter( 'pre_update_option_atai_api_key', $settings, 'save_api_key', 10, 2 );
 
     // Attachment
+    $this->loader->add_action( 'admin_init', $attachment, 'action_generate', 99 );
     $this->loader->add_action( 'add_attachment', $attachment, 'add_attachment', 10, 1 );
     $this->loader->add_action( 'wp_ajax_atai_bulk_generate', $attachment, 'bulk_generate' );
+    $this->loader->add_action( 'wp_ajax_atai_check_image_eligibility', $attachment, 'ajax_check_attachment_eligibility' );
   }
 
   /**

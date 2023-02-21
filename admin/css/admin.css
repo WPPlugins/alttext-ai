@@ -79,3 +79,27 @@
   animation-play-state: running;
   animation-name: progress-bar-stripes;
 }
+
+#atai-generate-button {
+  margin-top: 10px;
+}
+
+#atai-generate-button a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #FDE047 !important;
+  background: #1D9087 !important;
+  boder-color: black !important;
+  border-radius: 10px;
+}
+
+#atai-generate-button img {
+  max-height: 16px;
+}
+
+#atai-generate-button .disabled {
+  pointer-events: none;
+  color: black !important;
+  background: #9DCBEB !important;
+}

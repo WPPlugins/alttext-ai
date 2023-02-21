@@ -65,11 +65,15 @@ class ATAI_Admin {
 	 * @since    1.0.0
 	 */
 	public function enqueue_scripts() {
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/admin.js', array( 'jquery' ), $this->version, true );
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/admin.js', array( 'wp-i18n', 'jquery' ), $this->version, true );
     wp_localize_script( $this->plugin_name, 'wp_atai', array(
-      'ajax_url'                  => admin_url( 'admin-ajax.php' ),
-      'security_bulk_generate'    => wp_create_nonce( 'atai_bulk_generate' ),
-      'security_update_toggle'    => wp_create_nonce( 'atai_update_toggle' ),
+      'ajax_url'                                => admin_url( 'admin-ajax.php' ),
+      'security_bulk_generate'                  => wp_create_nonce( 'atai_bulk_generate' ),
+      'security_update_toggle'                  => wp_create_nonce( 'atai_update_toggle' ),
+      'security_check_attachment_eligibility'   => wp_create_nonce( 'atai_check_attachment_eligibility' ),
+      'can_user_upload_files'                   => current_user_can( 'upload_files' ),
+      'icon_button_generate'                    => plugin_dir_url( __FILE__ ) . 'img/icon-button-generate.png',
     ) );
+    wp_set_script_translations( $this->plugin_name, 'alttext-ai' );
 	}
 }
