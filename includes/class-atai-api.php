@@ -138,6 +138,8 @@ class ATAI_API {
     $attachment_edit_url = get_edit_post_link( $attachment_id );
 
     if ( ! is_array( $response ) || is_wp_error( $response ) ) {
+      error_log( print_r( $response, true ) );
+
       ATAI_Utility::log_error(
         sprintf(
           '<a href="%s" target="_blank">Image #%d</a>: %s',
@@ -162,6 +164,8 @@ class ATAI_API {
       }
 
       if ( $error_message === 'account has insufficient credits' ) {
+        error_log( print_r( $response, true ) );
+
         ATAI_Utility::log_error(
           sprintf(
             '[%d] <a href="%s" target="_blank">Image #%d</a>: %s',
@@ -175,6 +179,8 @@ class ATAI_API {
         return 'insufficient_credits';
       }
 
+      error_log( print_r( $response, true ) );
+
       ATAI_Utility::log_error(
         sprintf(
           '[%d] <a href="%s" target="_blank">Image #%d</a>: %s',
@@ -187,6 +193,8 @@ class ATAI_API {
 
       return false;
     } elseif ( substr( $response_code, 0, 1 ) != '2' ) {
+      error_log( print_r( $response, true ) );
+
       ATAI_Utility::log_error(
         sprintf(
           '[%d] <a href="%s" target="_blank">Image #%d</a>: %s',

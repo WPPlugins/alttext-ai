@@ -68,6 +68,7 @@ class ATAI_Admin {
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/admin.js', array( 'wp-i18n', 'jquery' ), $this->version, true );
     wp_localize_script( $this->plugin_name, 'wp_atai', array(
       'ajax_url'                                => admin_url( 'admin-ajax.php' ),
+      'security_single_generate'                => wp_create_nonce( 'atai_single_generate' ),
       'security_bulk_generate'                  => wp_create_nonce( 'atai_bulk_generate' ),
       'security_update_toggle'                  => wp_create_nonce( 'atai_update_toggle' ),
       'security_check_attachment_eligibility'   => wp_create_nonce( 'atai_check_attachment_eligibility' ),

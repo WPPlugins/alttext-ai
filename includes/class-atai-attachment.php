@@ -32,7 +32,7 @@ class ATAI_Attachment {
    */
   public function generate_alt( $attachment_id ) {
     $api_key = ATAI_Utility::get_api_key();
-    $store_attachment_meta  = apply_filters( 'atai_store_attachment_meta', true );
+    $store_attachment_meta = apply_filters( 'atai_store_attachment_meta', true );
 
     // Bail early if no API key
     if ( empty( $api_key ) ) {
@@ -66,7 +66,7 @@ class ATAI_Attachment {
 
     update_post_meta( $attachment_id, '_wp_attachment_image_alt', $response['alt_text'] );
 
-    return true;
+    return $response['alt_text'];
   }
 
   /**
@@ -198,7 +198,7 @@ class ATAI_Attachment {
         ));
       }
 
-      if ( $response === true ) {
+      if ( ! is_array( $response ) && $response !== false ) {
         $images_successful++;
       }
     }
@@ -224,7 +224,7 @@ class ATAI_Attachment {
    * @since 1.0.10
    * @access public
    */
-  public function action_generate() {
+  public function action_single_generate() {
     // Bail early if action does not exist
     // or action is not relevant
     if ( ! isset( $_GET['atai_action'] ) || $_GET['atai_action'] !== 'generate' ) {
@@ -247,6 +247,42 @@ class ATAI_Attachment {
 
     // Redirect back to edit page
     wp_safe_redirect( wp_get_referer() );
+  }
+
+  /**
+   * Generate ALT text for a single image, via AJAX
+   *
+   * @since 1.0.11
+   * @access public
+   */
+  public function ajax_single_generate() {
+    // Bail early if attachment ID does not exist, or ID is not numeric
+    if ( ! isset( $_REQUEST['attachment_id'] ) || empty( $_REQUEST['attachment_id'] ) || ! is_numeric( $_REQUEST['attachment_id'] ) ) {
+      return;
+    }
+
+    $attachment_id = $_REQUEST['attachment_id'];
+
+    // Generate ALT text
+    $response = $this->generate_alt( $attachment_id );
+
+    if ( $response === 'insufficient_credits' ) {
+      wp_send_json( array(
+        'status' => 'error',
+        'message' => 'You have no more credits available. Go to your account on AltText.ai to get more credits.',
+      ));
+    }
+
+    if ( ! is_array( $response ) && $response !== false ) {
+      wp_send_json( array(
+        'status' => 'success',
+        'alt_text' => $response,
+      ));
+    }
+
+    wp_send_json( array(
+      'status' => 'error',
+    ));
   }
 
   /**

@@ -1,7 +1,32 @@
 (function () {
   'use strict';
-
+  const { __ } = wp.i18n;
   window.atai = window.atai || { postsPerPage: 3, iterations: 0, intervals: {} };
+
+  function singleGenerateAJAX(attachmentId) {
+    if (!attachmentId) {
+      return Promise.reject(new Error('Attachment ID is missing'));
+    }
+
+    return new Promise((resolve, reject) => {
+      jQuery.ajax({
+        type: 'post',
+        dataType: 'json',
+        data: {
+          'action': 'atai_single_generate',
+          'security': wp_atai.security_single_generate,
+          'attachment_id': attachmentId,
+        },
+        url: wp_atai.ajax_url,
+        success: function (response) {
+          resolve(response);
+        },
+        error: function (response) {
+          reject(new Error('AJAX request failed'));
+        }
+      });
+    });
+  }
 
   function bulkGenerateAJAX() {
     jQuery.ajax({
@@ -88,11 +113,6 @@
       }
     });
   });
-})();
-
-// Generate Button
-(function () {
-  const { __ } = wp.i18n;
 
   function getQueryParam(name) {
     name = name.replace(/[[]/, '\\[').replace(/[\]]/, '\\]');
@@ -113,7 +133,7 @@
     }
 
     if (hostWrapper) {
-      let generateButton = createGenerateButton(generateButtonId, attachmentId);
+      let generateButton = createGenerateButton(generateButtonId, attachmentId, 'modal');
       hostWrapper.appendChild(generateButton);
 
       return true;
@@ -122,18 +142,22 @@
     return false;
   }
 
-  function createGenerateButton(generateButtonId, attachmentId) {
+  function createGenerateButton(generateButtonId, attachmentId, context) {
     const generateUrl = new URL(window.location.href);
     generateUrl.searchParams.set('atai_action', 'generate');
 
-    const button = document.createElement('div');
+    // Button wrapper
+    const button = document.createElement('span');
     button.id = generateButtonId;
+    button.style.display = 'block';
 
+    // Clickable anchor inside the wrapper for initiating the action
     const anchor = document.createElement('a');
     anchor.id = generateButtonId + '-anchor';
     anchor.href = generateUrl;
     anchor.className = 'button-secondary button-large';
 
+    // Check if the attachment is eligible for generation
     const isAttachmentEligible = (attachmentId) => {
       let status = 'error';
 
@@ -155,6 +179,7 @@
       return status;
     };
 
+    // If attachment is not eligible, we disable the button
     if (!wp_atai.can_user_upload_files || isAttachmentEligible(attachmentId) === 'error') {
       anchor.classList.add('disabled');
     }
@@ -169,33 +194,85 @@
       }
     };
 
+    // Button icon
     const img = document.createElement('img');
     img.src = wp_atai.icon_button_generate;
     img.alt = __('Update Alt Text with AltText AI', 'alttext-ai');
     anchor.appendChild(img);
 
+    // Button label/text
     const span = document.createElement('span');
     span.innerText = __('Update Alt Text', 'alttext-ai');
     anchor.appendChild(span);
 
     button.appendChild(anchor);
 
+    // Notice element below the button,
+    // to display "Updated" message when action is successful
+    const updateNotice = document.createElement('span');
+    updateNotice.classList.add('atai-update-notice');
+    button.appendChild(updateNotice);
+
+    // Event listener to initiate generation
+    anchor.addEventListener('click', async function (event) {
+      event.preventDefault();
+      const altTextEl = (context == 'single') ? document.getElementById('attachment_alt') : document.querySelector('[data-setting="alt"] textarea');
+
+      // Hide notice
+      if (updateNotice) {
+          updateNotice.innerText = '';
+          updateNotice.classList.remove('atai-update-notice--success', 'atai-update-notice--error');
+      }
+
+      // Generate alt text
+      const response = await singleGenerateAJAX(attachmentId);
+
+      // Update alt text in DOM
+      if (response.status === 'success') {
+        altTextEl.value = response.alt_text;
+
+        updateNotice.innerText = __( 'Updated', 'alttext-ai' );
+        updateNotice.classList.add('atai-update-notice--success');
+
+        setTimeout(() => {
+            updateNotice.classList.remove('atai-update-notice--success');
+        }, 3000);
+      } else {
+        let errorMessage = __( 'Unable to generate alt text. Check error logs for details.', 'alttext-ai' );
+
+        if (response?.message) {
+          errorMessage = response.message;
+        }
+
+        updateNotice.innerText = errorMessage;
+        updateNotice.classList.add('atai-update-notice--error');
+      }
+
+      // Reset button
+      anchor.classList.remove('disabled');
+      anchor.querySelector('span').innerText = __('Update Alt Text', 'alttext-ai');
+    });
+
     return button;
   }
 
   /**
-  * DOMContentLoaded callback
-  */
+   * Manage Generation for Single Image
+   */
   document.addEventListener('DOMContentLoaded', async () => {
+    const isAttachmentPage = window.location.href.includes('post.php') && getQueryParam('post');
+    const isAttachmentModal = window.location.href.includes('upload.php');
+    let attachmentId = null;
     let generateButtonId = 'atai-generate-button';
+    let generateButtonAnchorId = 'atai-generate-button-anchor';
     let hostWrapperId = 'alt-text-description';
 
-    if (window.location.href.includes('post.php')) {
-      let attachmentId = getQueryParam('post');
+    if (isAttachmentPage) {
+      attachmentId = getQueryParam('post');
 
       // Bail early if no post ID.
       if (!attachmentId) {
-        return;
+        return false;
       }
 
       attachmentId = parseInt(attachmentId, 10);
@@ -208,16 +285,41 @@
       let hostWrapper = document.getElementById(hostWrapperId);
 
       if (hostWrapper) {
-        let generateButton = createGenerateButton(generateButtonId, attachmentId);
+        let generateButton = createGenerateButton(generateButtonId, attachmentId, 'single');
         hostWrapper.appendChild(generateButton);
       }
-    } else if (window.location.href.includes('upload.php')) {
-      let attachmentId = getQueryParam('item');
+    } else if (isAttachmentModal) {
+      attachmentId = getQueryParam('item');
+
+      // Listen to modal open
+      jQuery('body').on('click', 'ul.attachments li.attachment', function () {
+        let element = jQuery(this);
+
+        // Bail early if no data-id attribute.
+        if (!element.attr('data-id')) {
+          return;
+        }
+
+        attachmentId = parseInt(element.attr('data-id'), 10);
+
+        // Bail early if post ID is not a number.
+        if (!attachmentId) {
+          return;
+        }
+
+        addGenerateButtonToModal(hostWrapperId, generateButtonId, attachmentId);
+      });
+
+      // Bail early if no post ID.
+      if (!attachmentId) {
+        return false;
+      }
+
       // Check if this is a modal based on the attachment ID
       if (attachmentId) {
         // Wait until modal is in the DOM.
         let intervalCount = 0;
-        let interval = setInterval(() => {
+        window.atai.intervals['singleModal'] = setInterval(() => {
           intervalCount++;
 
           if (intervalCount > 20) {
@@ -235,30 +337,12 @@
           let buttonAdded = addGenerateButtonToModal(hostWrapperId, generateButtonId, attachmentId);
 
           if (buttonAdded) {
-            clearInterval(interval);
+            clearInterval(window.atai.intervals['singleModal']);
           }
         }, 500);
       }
-
-      jQuery('body').on('click', 'ul.attachments li.attachment', function () {
-        let element = jQuery(this);
-
-        // Bail early if no data-id attribute.
-        if (!element.attr('data-id')) {
-          return;
-        }
-
-        let attachmentId = element.attr('data-id');
-
-        attachmentId = parseInt(attachmentId, 10);
-
-        // Bail early if post ID is not a number.
-        if (!attachmentId) {
-          return;
-        }
-
-        addGenerateButtonToModal(hostWrapperId, generateButtonId, attachmentId);
-      });
+    } else {
+      return false;
     }
   });
 })();

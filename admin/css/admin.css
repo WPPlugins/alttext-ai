@@ -90,7 +90,7 @@
   gap: 5px;
   color: #FDE047 !important;
   background: #1D9087 !important;
-  boder-color: black !important;
+  border-color: black !important;
   border-radius: 10px;
 }
 
@@ -99,7 +99,23 @@
 }
 
 #atai-generate-button .disabled {
-  pointer-events: none;
+  pointer-events: none !important;
   color: black !important;
   background: #9DCBEB !important;
+}
+
+#atai-generate-button .atai-update-notice {
+  display: block;
+  visibility: hidden;
+  margin-top: 5px;
+}
+
+#atai-generate-button .atai-update-notice--success {
+  visibility: visible;
+  color: #1D9087;
+}
+
+#atai-generate-button .atai-update-notice--error {
+  visibility: visible;
+  color: #d63638;
 }
