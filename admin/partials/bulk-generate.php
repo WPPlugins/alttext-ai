@@ -60,10 +60,10 @@
       <?php
         printf (
           wp_kses(
-            __( 'You have no credits available. Go to <a href="%s" target="_blank">upgrade your plan</a> to get more credits.', 'alttext-ai' ),
+            __( 'You have no credits available. Please <a href="%s" target="_blank">upgrade your plan</a> to get more credits.', 'alttext-ai' ),
             array( 'a' => array( 'href' => array(), 'target' => array() ) )
           ),
-          esc_url( 'https://alttext.ai/subscriptions' )
+          esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' )
         );
       ?>
     </p>
@@ -83,9 +83,9 @@
 
   <div style="display: none;" data-bulk-generate-progress-wrapper>
     <hr>
-    <h3><?php esc_html_e( 'Update in progress (Please keep this page open until the update completes)', 'alttext-ai' ); ?></h3>
+    <h3 data-bulk-generate-progress-heading><?php esc_html_e( 'Update in progress (Please keep this page open until the update completes)', 'alttext-ai' ); ?></h3>
 
-    <div class="atai-bulk-generate__progress">
+    <div class="atai-bulk-generate__progress" data-bulk-generate-progress-bar-wrapper>
       <div
         class="atai-bulk-generate__progress-bar atai-bulk-generate__progress-bar-striped atai-bulk-generate__progress-bar-animated"
         role="progressbar"

@@ -55,7 +55,9 @@
           bulkGenerateAJAX();
         } else {
           window.atai.progressButtonCancel.hide();
+          window.atai.progressBarWrapper.hide();
           window.atai.progressButtonFinished.show();
+          window.atai.progressHeading.text(__('Update complete!', 'alttext-ai'));
         }
       }
     });
@@ -63,6 +65,8 @@
 
   jQuery('[data-bulk-generate-start]').on('click', function () {
     window.atai['progressWrapperEl'] = jQuery('[data-bulk-generate-progress-wrapper]');
+    window.atai['progressHeading'] = jQuery('[data-bulk-generate-progress-heading]');
+    window.atai['progressBarWrapper'] = jQuery('[data-bulk-generate-progress-bar-wrapper]');
     window.atai['progressBarEl'] = jQuery('[data-bulk-generate-progress-bar]');
     window.atai['progressCurrentEl'] = jQuery('[data-bulk-generate-progress-current]');
     window.atai['progressCurrent'] = window.atai.progressBarEl.data('current');

@@ -254,7 +254,7 @@
                         __( 'You can <a href="%s" target="_blank">upgrade your plan</a> to get more credits.', 'alttext-ai' ),
                         array( 'a' => array( 'href' => array(), 'target' => array() ) )
                       ),
-                      esc_url( 'https://alttext.ai/subscriptions' )
+                      esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' )
                     );
                   ?>
                 </p>
@@ -374,7 +374,7 @@
                     __( 'Go to <a href="%s" target="_blank">My Account</a>.', 'alttext-ai' ),
                     array( 'a' => array( 'href' => array(), 'target' => array() ) )
                   ),
-                  esc_url( 'https://alttext.ai/account/edit' )
+                  esc_url( 'https://alttext.ai/account/edit?utm_source=wp&utm_medium=dl' )
                 );
               ?>
             </p>

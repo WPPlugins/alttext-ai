@@ -159,6 +159,11 @@ class ATAI_Settings {
       $api->send_webhook_url();
     }
 
+    // Add custom success message
+    $message = __( 'API Key saved. Pro tip: Add alt text to all your existing images with our <a href="%s">Bulk Generate</a> feature!', 'alttext-ai' );
+    $message = sprintf( $message, admin_url( 'admin.php?page=atai-bulk-generate' ) );
+    add_settings_error( 'atai_api_key_updated', '', $message, 'updated' );
+
     return $api_key;
   }
 
