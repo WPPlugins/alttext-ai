@@ -66,6 +66,13 @@ class ATAI_Attachment {
 
     update_post_meta( $attachment_id, '_wp_attachment_image_alt', $response['alt_text'] );
 
+    if ( get_option( 'atai_update_title', 'no' ) === 'yes' ) {
+      wp_update_post( array(
+        'ID' => $attachment_id,
+        'post_title' => $response['alt_text'],
+      ) );
+    };
+
     return $response['alt_text'];
   }
 

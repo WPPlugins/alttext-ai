@@ -21,3 +21,4 @@ delete_option( 'atai_error_logs' );
 delete_option( 'atai_public' );
 delete_option( 'atai_lang' );
 delete_option( 'atai_enabled' );
+delete_option( 'atai_update_title' );

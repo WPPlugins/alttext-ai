@@ -350,6 +350,27 @@
 
         <tr>
           <th scope="row">
+            <?php esc_html_e( 'Set image title?', 'alttext-ai' ); ?>
+          </th>
+
+          <td>
+            <label>
+              <input
+                type="checkbox"
+                id="atai_update_title"
+                <?php echo ( get_option( 'atai_update_title', 'no' ) === 'yes' ) ? 'checked' : null; ?>
+                data-atai-settings-toggle
+                data-atai-option-name="update_title"
+              >
+              <?php esc_html_e( 'Also set the image title with the generated alt text.', 'alttext-ai' ); ?>
+            </label>
+
+            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
+          </td>
+        </tr>
+
+        <tr>
+          <th scope="row">
             <label><?php esc_html_e( 'Error Logs', 'alttext-ai' ); ?></label>
           </th>
 

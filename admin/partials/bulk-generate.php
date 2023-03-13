@@ -46,13 +46,17 @@
 
     $images = new WP_Query( $args );
     $images_count = $images->found_posts;
+
+    $subscriptions_url = esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' );
   ?>
 
-  <p><?php printf( esc_html__( 'Total Images: %d', 'alttext-ai' ), (int) $all_images_count ); ?></p>
-  <p><?php printf( esc_html__( 'Images missing alt text: %d', 'alttext-ai' ), (int) $images_count ); ?></p>
+  <h3><?php printf( esc_html__( 'Total Images: %d', 'alttext-ai' ), (int) $all_images_count ); ?></h3>
+  <h3><?php printf( esc_html__( 'Images missing alt text: %d', 'alttext-ai' ), (int) $images_count ); ?></h3>
 
   <?php if ( $this->account ) : ?>
-    <p><?php printf( esc_html__( 'Available credits: %d', 'alttext-ai' ), (int) $this->account['available'] ); ?></p>
+    <h4>
+      <?php printf( esc_html__( 'Available credits: %d', 'alttext-ai' ), (int) $this->account['available'] ); ?>
+    </h4>
   <?php endif; ?>
 
   <?php if ( ! $this->account || ! $this->account['available'] ) : ?>
@@ -63,7 +67,8 @@
             __( 'You have no credits available. Please <a href="%s" target="_blank">upgrade your plan</a> to get more credits.', 'alttext-ai' ),
             array( 'a' => array( 'href' => array(), 'target' => array() ) )
           ),
-          esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' )
+          $subscriptions_url,
+          "blank"
         );
       ?>
     </p>
@@ -74,7 +79,8 @@
       </button>
     </p>
   <?php elseif ( $images_count !== 0 ) : ?>
-    <p>
+    <span>Need more credits? <a href="<?php echo $subscriptions_url; ?>" target="_blank" rel="noopener noreferrer">Purchase additional credits</a> for your account</span>
+    <p class="atai-bulk-generate-button">
       <button class="button button-primary button-hero" data-bulk-generate-start>
         <?php printf( esc_html__( 'Generate Alt Text For All %d Images', 'alttext-ai' ), (int) $images_count ); ?>
       </button>

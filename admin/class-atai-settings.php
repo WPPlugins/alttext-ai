@@ -123,11 +123,6 @@ class ATAI_Settings {
 			'atai-settings',
 			'atai_api_key'
 		);
-
-    register_setting(
-			'atai-settings',
-			'atai_error_logs'
-		);
   }
 
   /**
@@ -174,37 +169,16 @@ class ATAI_Settings {
    * @access public
    */
   public function clear_error_logs() {
-    if ( ! isset( $_GET['atai_action'] ) || ( $_GET['atai_action'] !== 'clear-error-logs' ) ) {
+    if ( ! isset( $_GET['atai_action'] ) ) {
+      return;
+    }
+
+    if ( $_GET['atai_action'] !== 'clear-error-logs' ) {
       return;
     }
 
     delete_option( 'atai_error_logs' );
     wp_safe_redirect( add_query_arg( 'atai_action', false ) );
-  }
-
-  /**
-   * Update enable option
-   *
-   * @since 1.0.0
-   * @access public
-   */
-  public function update_enable_option() {
-    check_ajax_referer( 'atai_enabled', 'security' );
-    $state = sanitize_key( $_REQUEST['state'] ) ?? 'yes';
-
-    if ( ! in_array( $state, ['yes', 'no'] ) ) {
-      wp_send_json( array(
-        'status'    => 'error',
-        'message'   => __( 'Invalid state provided.', 'alttext-ai' ),
-      ) );
-    }
-
-    update_option( 'atai_enabled',  $state );
-
-    wp_send_json( array(
-      'status'    => 'success',
-      'message'   => __( 'Successfully updated.', 'alttext-ai' ),
-    ) );
   }
 
   /**

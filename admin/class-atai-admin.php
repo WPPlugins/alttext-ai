@@ -73,6 +73,7 @@ class ATAI_Admin {
       'security_update_toggle'                  => wp_create_nonce( 'atai_update_toggle' ),
       'security_check_attachment_eligibility'   => wp_create_nonce( 'atai_check_attachment_eligibility' ),
       'can_user_upload_files'                   => current_user_can( 'upload_files' ),
+      'should_update_title'                     => get_option( 'atai_update_title', 'no' ),
       'icon_button_generate'                    => plugin_dir_url( __FILE__ ) . 'img/icon-button-generate.png',
     ) );
     wp_set_script_translations( $this->plugin_name, 'alttext-ai' );

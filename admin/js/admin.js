@@ -220,6 +220,7 @@
     // Event listener to initiate generation
     anchor.addEventListener('click', async function (event) {
       event.preventDefault();
+      const titleEl = (context == 'single') ? document.getElementById('title') : document.querySelector('[data-setting="title"] input');
       const altTextEl = (context == 'single') ? document.getElementById('attachment_alt') : document.querySelector('[data-setting="alt"] textarea');
 
       // Hide notice
@@ -234,6 +235,15 @@
       // Update alt text in DOM
       if (response.status === 'success') {
         altTextEl.value = response.alt_text;
+
+        if (wp_atai.should_update_title === 'yes') {
+          titleEl.value = response.alt_text;
+
+          if (context == 'single') {
+            // Add class to label to hide it; initially it behaves as placeholder
+            titleEl.previousElementSibling.classList.add('screen-reader-text');
+          }
+        }
 
         updateNotice.innerText = __( 'Updated', 'alttext-ai' );
         updateNotice.classList.add('atai-update-notice--success');
@@ -268,7 +278,6 @@
     const isAttachmentModal = window.location.href.includes('upload.php');
     let attachmentId = null;
     let generateButtonId = 'atai-generate-button';
-    let generateButtonAnchorId = 'atai-generate-button-anchor';
     let hostWrapperId = 'alt-text-description';
 
     if (isAttachmentPage) {
