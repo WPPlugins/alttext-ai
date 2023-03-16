@@ -131,6 +131,7 @@ class ATAI_API {
           'Content-Type'  => 'application/json',
           'X-Api-Key'     => $this->api_key
         ),
+        'timeout' => 8,
         'body'          => wp_json_encode( $body )
       )
     );
