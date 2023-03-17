@@ -84,7 +84,7 @@ class ATAI_API {
       'expires_at'    => 'never',
       'usage'         => $response['usage'],
       'quota'         => $response['usage_limit'],
-      'available'     => $response['usage_limit'] - $response['usage'],
+      'available'     => ($response['usage_limit'] > $response['usage']) ? $response['usage_limit'] - $response['usage'] : 0,
     );
 
     // Plan is other than Free Trial
