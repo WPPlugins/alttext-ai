@@ -103,7 +103,7 @@ class ATAI_Attachment {
     $size     = filesize( get_attached_file( $attachment_id ) ) / pow(1024, 2); // in MBs
     $type     = wp_check_filetype( $meta['file'] );
 
-    if ( $width < 50 || $height < 50 || $size > 10 || ! in_array( $type['ext'], [ 'jpg', 'jpeg', 'png', 'gif', 'bmp' ] ) ) {
+    if ( $width < 50 || $height < 50 || $size > 10 || ! in_array( $type['ext'], [ 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp' ] ) ) {
       $attachment_edit_url = get_edit_post_link( $attachment_id );
 
       // Bail early if context does not require logging
