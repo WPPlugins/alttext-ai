@@ -150,7 +150,7 @@ class ATAI_Settings {
     }
 
     // Register webhook
-    if ( get_option( 'atai_public', 'yes' ) === 'yes' ) {
+    if ( get_option( 'atai_public', 'no' ) === 'yes' ) {
       $api->send_webhook_url();
     }
 

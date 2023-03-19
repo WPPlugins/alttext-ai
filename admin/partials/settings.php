@@ -265,37 +265,6 @@
 
         <tr>
           <th scope="row">
-            <?php esc_html_e( 'Public?', 'alttext-ai' ); ?>
-          </th>
-
-          <td>
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  id="atai_public"
-                  <?php echo ( get_option( 'atai_public', 'yes' ) === 'yes' ) ? 'checked' : null; ?>
-                  data-atai-settings-toggle
-                  data-atai-option-name="public"
-                >
-                <?php esc_html_e( 'This site is reachable over the internet', 'alttext-ai' ); ?>
-              </label>
-            </div>
-
-            <div>
-              <p>
-                Check this box to allow AltText.ai to analyze site images via URLs. If this site is private,
-                then uncheck this box to allow images to be uploaded for analysis. Note: Private sites will not work
-                with our Human Reviews feature.
-              </p>
-            </div>
-
-            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
-          </td>
-        </tr>
-
-        <tr>
-          <th scope="row">
             <?php esc_html_e( 'Alt Text Language', 'alttext-ai' ); ?>
           </th>
 
@@ -329,27 +298,6 @@
 
         <tr>
           <th scope="row">
-            <?php esc_html_e( 'Enabled?', 'alttext-ai' ); ?>
-          </th>
-
-          <td>
-            <label>
-              <input
-                type="checkbox"
-                id="atai_enabled"
-                <?php echo ( get_option( 'atai_enabled', 'yes' ) === 'yes' ) ? 'checked' : null; ?>
-                data-atai-settings-toggle
-                data-atai-option-name="enabled"
-              >
-              <?php esc_html_e( 'Automatically generate alt text for new images.', 'alttext-ai' ); ?>
-            </label>
-
-            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
-          </td>
-        </tr>
-
-        <tr>
-          <th scope="row">
             <?php esc_html_e( 'Set image title?', 'alttext-ai' ); ?>
           </th>
 
@@ -371,14 +319,22 @@
 
         <tr>
           <th scope="row">
-            <label><?php esc_html_e( 'Error Logs', 'alttext-ai' ); ?></label>
+            <?php esc_html_e( 'Enabled?', 'alttext-ai' ); ?>
           </th>
 
           <td>
-            <div>
-              <div id="atai_error_logs" disabled><?php echo wp_kses( ATAI_Utility::get_error_logs(), $wp_kses_args ); ?></div>
-              <a href="<?php echo esc_url( add_query_arg( 'atai_action', 'clear-error-logs' ) ); ?>" class="button button--api-key"><?php esc_html_e( 'Clear Logs', 'alttext-ai' ); ?></a>
-            </div>
+            <label>
+              <input
+                type="checkbox"
+                id="atai_enabled"
+                <?php echo ( get_option( 'atai_enabled', 'yes' ) === 'yes' ) ? 'checked' : null; ?>
+                data-atai-settings-toggle
+                data-atai-option-name="enabled"
+              >
+              <?php esc_html_e( 'Automatically generate alt text for new images.', 'alttext-ai' ); ?>
+            </label>
+
+            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
           </td>
         </tr>
 
@@ -392,7 +348,7 @@
               <?php
                 printf(
                   wp_kses(
-                    __( 'Go to <a href="%s" target="_blank">My Account</a>.', 'alttext-ai' ),
+                    __( '<a href="%s" target="_blank">Manage your account</a> and additional settings.', 'alttext-ai' ),
                     array( 'a' => array( 'href' => array(), 'target' => array() ) )
                   ),
                   esc_url( 'https://alttext.ai/account/edit?utm_source=wp&utm_medium=dl' )
@@ -401,6 +357,54 @@
             </p>
           </td>
         </tr>
+
+        <tr><td colspan="2"><hr /></td></tr>
+        <tr><td>&nbsp;</td><td><span style="font-size: 16px; font-weight: 500;">Advanced</span></td></tr>
+
+        <tr>
+          <th scope="row">
+            <?php esc_html_e( 'Public Site?', 'alttext-ai' ); ?>
+          </th>
+
+          <td>
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  id="atai_public"
+                  <?php echo ( get_option( 'atai_public', 'no' ) === 'yes' ) ? 'checked' : null; ?>
+                  data-atai-settings-toggle
+                  data-atai-option-name="public"
+                >
+                <?php esc_html_e( 'This site is reachable over the public internet', 'alttext-ai' ); ?>
+              </label>
+            </div>
+
+            <div>
+              <p>
+                Check this box to allow AltText.ai to fetch your images via URLs. If this site is private
+                then uncheck this box, and images will be uploaded to AltText.ai. Our Human Review service
+                is only available to public sites.
+              </p>
+            </div>
+
+            <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
+          </td>
+        </tr>
+
+        <tr>
+          <th scope="row">
+            <label><?php esc_html_e( 'Error Logs', 'alttext-ai' ); ?></label>
+          </th>
+
+          <td>
+            <div>
+              <div id="atai_error_logs" disabled><?php echo wp_kses( ATAI_Utility::get_error_logs(), $wp_kses_args ); ?></div>
+              <a href="<?php echo esc_url( add_query_arg( 'atai_action', 'clear-error-logs' ) ); ?>" class="button button--api-key"><?php esc_html_e( 'Clear Logs', 'alttext-ai' ); ?></a>
+            </div>
+          </td>
+        </tr>
+
       </tbody>
     </table>
   </form>

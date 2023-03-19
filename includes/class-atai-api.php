@@ -106,7 +106,7 @@ class ATAI_API {
    * @param string  $attachment_url  URL of the image to request alt text for.
    */
   public function create_image( $attachment_id, $attachment_url ) {
-    if ( get_option( 'atai_public', 'yes' ) === 'yes' ) {
+    if ( get_option( 'atai_public', 'no' ) === 'yes' ) {
       // If the site is public, get ALT by sending the image URL to the server
       $body = array(
         'lang' => get_option( 'atai_lang', 'en' ),
