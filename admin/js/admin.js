@@ -118,6 +118,16 @@
     });
   });
 
+  jQuery('.notice--atai.is-dismissible').on('click', '.notice-dismiss', function () {
+    jQuery.ajax(wp_atai.ajax_url, {
+      type: 'POST',
+      data: {
+        action: 'atai_expire_insufficient_credits_notice',
+        security: wp_atai.security_insufficient_credits_notice,
+      }
+    });
+  });
+
   function getQueryParam(name) {
     name = name.replace(/[[]/, '\\[').replace(/[\]]/, '\\]');
     let regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
@@ -225,8 +235,8 @@
 
       // Hide notice
       if (updateNotice) {
-          updateNotice.innerText = '';
-          updateNotice.classList.remove('atai-update-notice--success', 'atai-update-notice--error');
+        updateNotice.innerText = '';
+        updateNotice.classList.remove('atai-update-notice--success', 'atai-update-notice--error');
       }
 
       // Generate alt text
@@ -245,14 +255,14 @@
           }
         }
 
-        updateNotice.innerText = __( 'Updated', 'alttext-ai' );
+        updateNotice.innerText = __('Updated', 'alttext-ai');
         updateNotice.classList.add('atai-update-notice--success');
 
         setTimeout(() => {
-            updateNotice.classList.remove('atai-update-notice--success');
+          updateNotice.classList.remove('atai-update-notice--success');
         }, 3000);
       } else {
-        let errorMessage = __( 'Unable to generate alt text. Check error logs for details.', 'alttext-ai' );
+        let errorMessage = __('Unable to generate alt text. Check error logs for details.', 'alttext-ai');
 
         if (response?.message) {
           errorMessage = response.message;

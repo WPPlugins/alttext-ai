@@ -206,4 +206,46 @@ class ATAI_Settings {
       'message'   => __( 'Successfully updated.', 'alttext-ai' ),
     ) );
   }
+
+  /**
+   * Display a notice to the user if they have insufficient credits.
+   *
+   * If the "atai_insufficient_credits" transient is set, display a notice to the user that
+   * they are out of credits and provide a link to upgrade their plan.
+   *
+   * @since 1.0.20
+   */
+  public function display_insufficient_credits_notice() {
+    // Bail early if notice transient is not set
+    if ( ! get_transient( 'atai_insufficient_credits' ) ) {
+      return;
+    }
+
+    echo '<div class="notice notice--atai notice-error is-dismissible"><p>';
+
+    printf(
+      wp_kses(
+        __( '[AltText.ai]: You have no more credits available. <a href="%s" target="_blank">Manage your account</a> to get more credits.', 'alttext-ai' ),
+        array( 'a' => array( 'href' => array(), 'target' => array() ) )
+      ),
+      esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' )
+    );
+
+    echo '</p></div>';
+  }
+
+  /**
+   * Delete the "atai_insufficient_credits" transient to expire the notice.
+   *
+   * @since 1.0.20
+   */
+  public function expire_insufficient_credits_notice() {
+    check_ajax_referer( 'atai_insufficient_credits_notice', 'security' );
+    delete_transient( 'atai_insufficient_credits' );
+
+    wp_send_json( array(
+      'status'    => 'success',
+      'message'   => __( 'Notice expired.', 'alttext-ai' ),
+    ) );
+  }
 }

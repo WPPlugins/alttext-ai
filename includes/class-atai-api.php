@@ -93,6 +93,10 @@ class ATAI_API {
       $account['expires_at']  = $response['subscription']['expires_at'];
     }
 
+    if ( $account['available'] > 0 ) {
+      delete_transient( 'atai_insufficient_credits' );
+    }
+
     return $account;
   }
 
@@ -176,6 +180,8 @@ class ATAI_API {
             esc_html( $error_message )
           )
         );
+
+        set_transient( 'atai_insufficient_credits', TRUE, MONTH_IN_SECONDS );
 
         return 'insufficient_credits';
       }
