@@ -113,6 +113,7 @@ class ATAI_API {
     if ( get_option( 'atai_public', 'no' ) === 'yes' ) {
       // If the site is public, get ALT by sending the image URL to the server
       $body = array(
+        'webhook_url' => '',
         'lang' => get_option( 'atai_lang', 'en' ),
         'image' => array(
           'url' => $attachment_url
