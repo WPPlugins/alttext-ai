@@ -3,8 +3,8 @@ Contributors: alttextai,junaidkbr
 Donate link: https://alttext.ai/
 Tags: image alt text, SEO, accessibility, alternative text, optimize seo, machine learning, optimize image, alt text, ai, image to text, media library
 Requires at least: 4.4.0
-Tested up to: 6.1.1
-Stable tag: 1.0.21
+Tested up to: 6.2
+Stable tag: 1.0.22
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Terms of use: https://alttext.ai/terms
@@ -47,6 +47,9 @@ See [our FAQ](https://alttext.ai/faq?utm_source=wp&utm_medium=dl) for answers to
 3. The Bulk Update tool can be used to generate alt text for images already in your library.
 
 == Changelog ==
+= 1.0.22 =
+Reduce memory usage in Bulk Generate tool.
+
 = 1.0.21 =
 Skip unnecessary webhook calls.
 

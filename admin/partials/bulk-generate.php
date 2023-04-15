@@ -16,36 +16,33 @@
   <h2><?php esc_html_e( 'Bulk Generate Alt Text', 'alttext-ai' ); ?></h2>
 
   <?php
-    $args = array(
-      'post_type'       => 'attachment',
-      'post_status'     => 'inherit',
-      'post_mime_type'  => 'image',
-      'posts_per_page'  => -1,
-      'fields'          => 'ids',
-    );
+    global $wpdb;
 
     // Count of all images in the media gallery
-    $all_images_count = ( new WP_Query( $args ) )->found_posts;
+    $all_images_query = <<<SQL
+SELECT COUNT(*) as total_images
+FROM {$wpdb->prefix}posts
+WHERE ({$wpdb->prefix}posts.post_mime_type LIKE 'image/%')
+  AND {$wpdb->prefix}posts.post_type = 'attachment'
+  AND (({$wpdb->prefix}posts.post_status = 'inherit'))
+SQL;
+
+    $all_images_count = $wpdb->get_results($all_images_query)[0]->total_images;
 
     // Images without alt text
-    $args['fields'] = 'all';
-    $args['meta_query'] = array(
-      'relation'  => 'OR',
-      array(
-        'key'       => '_wp_attachment_image_alt',
-        'compare'   => 'NOT EXISTS',
-      ),
-      array(
-        'key'       => '_wp_attachment_image_alt',
-        'value'     => '',
-        'compare'   => '=',
-      ),
-    );
+    $images_without_alt_text_sql = <<<SQL
+SELECT COUNT(DISTINCT {$wpdb->prefix}posts.ID) as total_images
+FROM {$wpdb->prefix}posts
+  LEFT JOIN {$wpdb->prefix}postmeta
+    ON ({$wpdb->prefix}posts.ID = {$wpdb->prefix}postmeta.post_id AND {$wpdb->prefix}postmeta.meta_key = '_wp_attachment_image_alt')
+  LEFT JOIN {$wpdb->prefix}postmeta AS mt1 ON ({$wpdb->prefix}posts.ID = mt1.post_id)
+WHERE ({$wpdb->prefix}posts.post_mime_type LIKE 'image/%')
+  AND ({$wpdb->prefix}postmeta.post_id IS NULL OR (mt1.meta_key = '_wp_attachment_image_alt' AND mt1.meta_value = ''))
+  AND {$wpdb->prefix}posts.post_type = 'attachment'
+  AND (({$wpdb->prefix}posts.post_status = 'inherit'))
+SQL;
 
-    $args = apply_filters( 'atai_bulk_generate_query_args', $args );
-
-    $images = new WP_Query( $args );
-    $images_count = $images->found_posts;
+    $images_count = $wpdb->get_results($images_without_alt_text_sql)[0]->total_images;
 
     $subscriptions_url = esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' );
   ?>

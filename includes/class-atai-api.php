@@ -115,6 +115,7 @@ class ATAI_API {
       $body = array(
         'webhook_url' => '',
         'lang' => get_option( 'atai_lang', 'en' ),
+        'timeout_secs' => 15,
         'image' => array(
           'url' => $attachment_url
         )
@@ -123,6 +124,7 @@ class ATAI_API {
       // If the site is private, get ALT by sending the image file (base64) to the server
       $body = array(
         'lang' => get_option( 'atai_lang', 'en' ),
+        'timeout_secs' => 15,
         'image' => array(
           'raw' => base64_encode( file_get_contents( get_attached_file( $attachment_id ) ) )
         )
@@ -136,7 +138,7 @@ class ATAI_API {
           'Content-Type'  => 'application/json',
           'X-Api-Key'     => $this->api_key
         ),
-        'timeout' => 8,
+        'timeout' => 15,
         'body'          => wp_json_encode( $body )
       )
     );
