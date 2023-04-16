@@ -315,7 +315,7 @@
       attachmentId = getQueryParam('item');
 
       // Listen to modal open
-      jQuery('body').on('click', 'ul.attachments li.attachment', function () {
+      jQuery(document).on('click', 'ul.attachments li.attachment', function () {
         let element = jQuery(this);
 
         // Bail early if no data-id attribute.
@@ -324,6 +324,25 @@
         }
 
         attachmentId = parseInt(element.attr('data-id'), 10);
+
+        // Bail early if post ID is not a number.
+        if (!attachmentId) {
+          return;
+        }
+
+        addGenerateButtonToModal(hostWrapperId, generateButtonId, attachmentId);
+      });
+
+      // Listen to modal navigation
+      document.addEventListener('click', function(event) {
+        // Bail early if not clicking on the modal navigation.
+        if (!event.target.matches('.media-modal .right, .media-modal .left')) {
+          return;
+        }
+
+        // Get attachment ID from URL.
+        const urlParams = new URLSearchParams(window.location.search);
+        attachmentId = urlParams.get('item');
 
         // Bail early if post ID is not a number.
         if (!attachmentId) {
