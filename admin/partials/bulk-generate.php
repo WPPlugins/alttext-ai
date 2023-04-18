@@ -42,7 +42,7 @@ WHERE ({$wpdb->prefix}posts.post_mime_type LIKE 'image/%')
   AND (({$wpdb->prefix}posts.post_status = 'inherit'))
 SQL;
 
-    $images_count = $wpdb->get_results($images_without_alt_text_sql)[0]->total_images;
+    $images_count = (int) $wpdb->get_results($images_without_alt_text_sql)[0]->total_images;
 
     $subscriptions_url = esc_url( 'https://alttext.ai/subscriptions?utm_source=wp&utm_medium=dl' );
   ?>

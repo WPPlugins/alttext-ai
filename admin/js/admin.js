@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { __ } = wp.i18n;
-  window.atai = window.atai || { postsPerPage: 3, iterations: 0, intervals: {} };
+  window.atai = window.atai || { postsPerPage: 3, lastPostId: 0, intervals: {} };
 
   function singleGenerateAJAX(attachmentId) {
     if (!attachmentId) {
@@ -36,12 +36,13 @@
         'action': 'atai_bulk_generate',
         'security': wp_atai.security_bulk_generate,
         'posts_per_page': window.atai.postsPerPage,
-        'offset': window.atai.postsPerPage * window.atai.iterations,
+        'last_post_id': window.atai.lastPostId
       },
       url: wp_atai.ajax_url,
       success: function (response) {
         window.atai.progressCurrent += response.process_count;
         window.atai.progressSuccessful += response.success_count;
+        window.atai.lastPostId = response.last_post_id;
 
         window.atai.progressBarEl.data('current', window.atai.progressCurrent);
         window.atai.progressCurrentEl.text(window.atai.progressCurrent);
@@ -51,7 +52,6 @@
         window.atai.progressBarEl.css('width', percentage + '%');
 
         if (response.recursive) {
-          window.atai.iterations++;
           bulkGenerateAJAX();
         } else {
           window.atai.progressButtonCancel.hide();

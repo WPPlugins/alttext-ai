@@ -156,72 +156,66 @@ class ATAI_Attachment {
   public function bulk_generate() {
     check_ajax_referer( 'atai_bulk_generate', 'security' );
 
+    global $wpdb;
+    $last_post_id = $_REQUEST["last_post_id"] ?? 0;
+    $query_limit = $_REQUEST["posts_per_page"] ?? 3;
     $images_successful  = 0;
-    $args               = array(
-      'post_type' => 'attachment',
-      'post_status' => 'inherit',
-      'post_mime_type' => 'image',
-      'posts_per_page' => $_REQUEST['posts_per_page'] ?? 3,
-      'offset' => $_REQUEST['offset'] ?? 0,
-      'fields' => 'ids',
-      'meta_query' => array(
-        'relation' => 'OR',
-        array(
-          'key'     => '_wp_attachment_image_alt',
-          'compare' => 'NOT EXISTS',
-        ),
-        array(
-          'key'     => '_wp_attachment_image_alt',
-          'value'   => '',
-          'compare' => '=',
-        ),
-      ),
-    );
+    $images_to_update_sql = <<<SQL
+SELECT {$wpdb->prefix}posts.ID as post_id
+FROM {$wpdb->prefix}posts
+    LEFT JOIN {$wpdb->prefix}postmeta
+       ON ({$wpdb->prefix}posts.ID = {$wpdb->prefix}postmeta.post_id AND {$wpdb->prefix}postmeta.meta_key = '_wp_attachment_image_alt')
+    LEFT JOIN {$wpdb->prefix}postmeta AS mt1 ON ({$wpdb->prefix}posts.ID = mt1.post_id)
+WHERE {$wpdb->prefix}posts.ID > {$last_post_id}
+  AND ({$wpdb->prefix}posts.post_mime_type LIKE 'image/%')
+  AND ({$wpdb->prefix}postmeta.post_id IS NULL OR (mt1.meta_key = '_wp_attachment_image_alt' AND mt1.meta_value = ''))
+  AND {$wpdb->prefix}posts.post_type = 'attachment'
+  AND (({$wpdb->prefix}posts.post_status = 'inherit'))
+GROUP BY {$wpdb->prefix}posts.ID
+ORDER BY {$wpdb->prefix}posts.ID
+LIMIT {$query_limit}
+SQL;
 
-    $args     = apply_filters( 'atai_bulk_generate_query_args', $args );
-    $images   = new WP_Query( $args );
+    $images_to_update = $wpdb->get_results($images_to_update_sql);
 
-    if ( ! $images->have_posts() ) {
+    if ( count($images_to_update) == 0 ) {
       wp_send_json( array(
         'status' => 'success',
         'message' => __( 'No images to process.', 'alttext-ai' ),
         'process_count'   => 0,
         'success_count'   => 0,
+        'last_post_id' => $last_post_id,
         'recursive' => false
       ));
     }
 
-    while ( $images->have_posts() ) {
-      $images->the_post();
-      $response = $this->generate_alt( get_the_ID() );
+    foreach ($images_to_update as &$img_result) {
+      $response = $this->generate_alt( $img_result->post_id );
 
       if ( $response === 'insufficient_credits' ) {
         wp_send_json( array(
           'status'      => 'success',
           'message'     => __( 'Images successfully updated.', 'alttext-ai' ),
-          'process_count'   => $images->post_count,
+          'process_count'   => count($images_to_update),
           'success_count'   => $images_successful,
+          'last_post_id' => $last_post_id,
           'recursive'   => false
         ));
       }
 
+      $last_post_id = $img_result->post_id;
       if ( ! is_array( $response ) && $response !== false ) {
         $images_successful++;
       }
     }
 
-    $recursive = true;
-
-    if ( ( $images->found_posts === $images->post_count ) && ( $images->post_count === $images_successful ) ) {
-      $recursive = false;
-    }
-
     wp_send_json( array(
       'status'          => 'success',
       'message'         => __( 'Images successfully updated.', 'alttext-ai' ),
-      'process_count'   => $images->post_count,
+      'process_count'   => count($images_to_update),
       'success_count'   => $images_successful,
-      'recursive'       => $recursive
+      'last_post_id' => $last_post_id,
+      'recursive'       => true
     ));
   }
 
