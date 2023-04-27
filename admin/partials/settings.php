@@ -26,7 +26,7 @@
 ?>
 
 <?php
-  $lang = get_option('atai_lang', 'en');
+  $lang = get_option( 'atai_lang', 'en' );
   $supported_languages = array(
     "af" => "Afrikaans",
     "sq" => "Albanian",
@@ -358,8 +358,40 @@
           </td>
         </tr>
 
+        <?php if (ATAI_Utility::has_woocommerce()) : ?>
+          <tr><td colspan="2"><hr /></td></tr>
+          <tr>
+            <td>&nbsp;</td>
+            <td><span style="font-size: 16px; font-weight: 500;"><?php esc_html_e( 'WooCommerce Integration', 'alttext-ai' ); ?></span></td>
+          </tr>
+
+          <tr>
+            <th scope="row">
+              <?php esc_html_e( 'Ecommerce Vision™', 'alttext-ai' ); ?>
+            </th>
+
+            <td>
+              <label>
+                <input
+                  type="checkbox"
+                  id="atai_ecomm"
+                  <?php echo ( get_option( 'atai_ecomm', 'yes' ) === 'yes' ) ? 'checked' : null; ?>
+                  data-atai-settings-toggle
+                  data-atai-option-name="ecomm"
+                >
+                <?php esc_html_e( 'Use product name in generated alt text for WooCommerce product images.', 'alttext-ai' ); ?>
+              </label>
+
+              <p class="atai-toggle-notice" style="color: green; position: absolute; visibility: hidden;"><?php esc_html_e( 'Updated.', 'alttext-ai' ); ?></p>
+            </td>
+          </tr>
+        <?php endif; ?>
+
         <tr><td colspan="2"><hr /></td></tr>
-        <tr><td>&nbsp;</td><td><span style="font-size: 16px; font-weight: 500;">Advanced</span></td></tr>
+        <tr>
+          <td>&nbsp;</td>
+          <td><span style="font-size: 16px; font-weight: 500;"><?php esc_html_e( 'Advanced', 'alttext-ai' ); ?></span></td>
+        </tr>
 
         <tr>
           <th scope="row">

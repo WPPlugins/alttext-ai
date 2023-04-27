@@ -109,7 +109,7 @@ class ATAI_API {
    * @param string  $attachment_id  ID of the image to request alt text for.
    * @param string  $attachment_url  URL of the image to request alt text for.
    */
-  public function create_image( $attachment_id, $attachment_url ) {
+  public function create_image( $attachment_id, $attachment_url, $api_options ) {
     if ( get_option( 'atai_public', 'no' ) === 'yes' ) {
       // If the site is public, get ALT by sending the image URL to the server
       $body = array(
@@ -131,6 +131,7 @@ class ATAI_API {
       );
     }
 
+    $body = array_merge( $body, $api_options );
     $response = wp_remote_post(
       $this->base_url . '/images',
       array(

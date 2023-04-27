@@ -1,10 +1,11 @@
 === Alt Text AI - Automatically generate image alt text for SEO and accessibility  ===
 Contributors: alttextai,junaidkbr
 Donate link: https://alttext.ai/
-Tags: image alt text, SEO, accessibility, alternative text, optimize seo, machine learning, optimize image, alt text, ai, image to text, media library
+Tags: image alt text, SEO, WooCommerce, accessibility, alternative text, optimize seo, optimize image, alt text, ai, image to text
+Requires PHP: 5.6
 Requires at least: 4.4.0
 Tested up to: 6.2
-Stable tag: 1.0.24
+Stable tag: 1.0.25
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Terms of use: https://alttext.ai/terms
@@ -15,7 +16,7 @@ Automatically sets the descriptive alt text of your images. Boosts your SEO and 
 
 AltText.ai automatically generates alt text for your images.
 
-#### Improve your SEO and accessibility: Our AI writes your alt tag descriptions.
+**Optimized SEO for WooCommerce:** Our Ecommerce Vision system intelligently includes your product name in the generated alt text.
 
 **Automatic:** Every uploaded image is analyzed and alt text is automatically added to the image properties.
 
@@ -43,10 +44,14 @@ See [our FAQ](https://alttext.ai/faq?utm_source=wp&utm_medium=dl) for answers to
 == Screenshots ==
 
 1. Alt Text is automatically added when you upload an image.
-2. Add your API key on the settings page. You will see your current plan and usage.
-3. The Bulk Update tool can be used to generate alt text for images already in your library.
+2. WooCommerce product images have alt text optimized with the product name.
+3. Add your API key on the settings page. You will see your current plan and usage.
+4. The Bulk Update tool can be used to generate alt text for images already in your library.
 
 == Changelog ==
+= 1.0.25 =
+Use Ecommerce Vision with WooCommerce products.
+
 = 1.0.24 =
 More robust bulk generate execution.
 

@@ -46,8 +46,10 @@ class ATAI_Attachment {
 
     $attachment_url = wp_get_attachment_image_url( $attachment_id, 'full' );
     $attachment_url = apply_filters( 'atai_attachment_url', $attachment_url, $attachment_id );
+    $ecomm_data = $this->get_ecomm_data( $attachment_id );
+
     $api            = new ATAI_API( $api_key );
-    $response       = $api->create_image( $attachment_id, $attachment_url );
+    $response       = $api->create_image( $attachment_id, $attachment_url, $ecomm_data );
 
     if ( ! is_array( $response ) ) {
       if ( $store_attachment_meta ) {
@@ -130,6 +132,47 @@ class ATAI_Attachment {
 
     return true;
   }
+
+    /**
+     * Return ecomm-specific data for alt text generation.
+     *
+     * @since 1.0.25
+     * @access public
+     *
+     * @param integer $attachment_id ID of the attachment.
+     *
+     * @return Array ["ecomm" => ["product" => <title>]] or empty array if not found.
+     */
+    public function get_ecomm_data( $attachment_id ) {
+      if ( ( get_option( 'atai_ecomm', 'yes' ) === 'no' ) || ! ATAI_Utility::has_woocommerce() ) {
+        return array();
+      }
+
+      global $wpdb;
+
+      $find_product_title_sql = <<<SQL
+SELECT parent_posts.post_title as product_title
+FROM {$wpdb->prefix}posts parent_posts
+INNER JOIN {$wpdb->prefix}posts image_posts
+    ON image_posts.post_parent = parent_posts.id
+WHERE
+    image_posts.id = {$attachment_id}
+AND
+    parent_posts.post_type = 'product'
+AND
+    parent_posts.post_status <> 'auto-draft'
+SQL;
+
+      $product_title_data = $wpdb->get_results( $find_product_title_sql );
+
+      if ( count( $product_title_data ) == 0 || strlen( $product_title_data[0]->product_title ) == 0 ) {
+        return array();
+      }
+
+      $product_title = $product_title_data[0]->product_title;
+
+      return array( 'ecomm' => array( 'product' => $product_title ) );
+    }
 
   /**
    * Generate alt text for newly added image/attachment
@@ -214,7 +257,7 @@ SQL;
       'message'         => __( 'Images successfully updated.', 'alttext-ai' ),
       'process_count'   => count($images_to_update),
       'success_count'   => $images_successful,
-      'last_post_id' => $last_post_id,
+      'last_post_id'    => $last_post_id,
       'recursive'       => true
     ));
   }

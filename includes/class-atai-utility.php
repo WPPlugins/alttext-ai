@@ -21,6 +21,16 @@
  */
 class ATAI_Utility {
   /**
+	 * Determine if WooCommerce is installed/active:
+	 *
+	 * @since    1.0.25
+   * @access public
+	 */
+  public static function has_woocommerce() {
+    return is_plugin_active('woocommerce/woocommerce.php');
+	}
+
+  /**
 	 * Fetch API key stored by the plugin.
 	 *
 	 * @since    1.0.0
