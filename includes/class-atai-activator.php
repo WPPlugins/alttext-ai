@@ -20,14 +20,25 @@
  * @author     AltText.ai <info@alttext.ai>
  */
 class ATAI_Activator {
-	/**
-	 * Short Description. (use period)
-	 *
-	 * Long Description.
-	 *
-	 * @since    1.0.0
-	 */
-	public static function activate() {
+  /**
+   * Runs when the plugin has been activated.
+   *
+   * @since 1.0.33
+   * @access public
+   */
+  public static function activate() {
 
-	}
+    // Create the database table
+    require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-atai-database.php';
+    $database = new ATAI_Database();
+    $database->check_database_schema();
+
+    // Set the atai_public option if not set already:
+    if ( get_option( 'atai_public' ) === false ) {
+      update_option( 'atai_public', ATAI_Utility::is_publicly_accessible() ? 'yes' : 'no' );
+    }
+
+    // Set a transient to trigger the setup instruction notice:
+    set_transient( 'atai_show_setup_notice', true, MINUTE_IN_SECONDS );
+  }
 }

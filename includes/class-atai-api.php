@@ -10,6 +10,27 @@
  * @subpackage ATAI/includes
  */
 
+if ( ! function_exists( 'atai_api_error_code' ) ) {
+  /**
+   * Read the structured error code from a decoded API response.
+   *
+   * @param mixed $response_body Decoded API response body.
+   *
+  * @return string|null
+  */
+  function atai_api_error_code( $response_body ) {
+    if (
+      ! is_array( $response_body ) ||
+      ! isset( $response_body['error_code'] ) ||
+      ! is_string( $response_body['error_code'] )
+    ) {
+      return null;
+    }
+
+    return $response_body['error_code'];
+  }
+}
+
 /**
  * The API management class.
  *
@@ -21,6 +42,7 @@
  * @subpackage ATAI/includes
  * @author     AltText.ai <info@alttext.ai>
  */
+if ( ! class_exists( 'ATAI_API' ) ) {
 class ATAI_API {
   /**
 	 * The API key used to connect wit hte client.
@@ -40,6 +62,15 @@ class ATAI_API {
 	 */
 	private $base_url;
 
+  /**
+	 * The last account lookup error type.
+	 *
+	 * @since    1.10.30
+	 * @access   private
+	 * @var      string|null    $last_account_error_type    auth|transport|http|decode
+	 */
+	private $last_account_error_type;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -57,34 +88,48 @@ class ATAI_API {
    * @access public
    */
   public function get_account() {
+    $this->last_account_error_type = null;
+
     $response = wp_remote_get(
       $this->base_url . '/account',
       array(
         'headers'       => array(
           'Content-Type'  => 'application/json',
-          'X-Api-Key'     => $this->api_key
-        )
+          'X-Api-Key'     => $this->api_key,
+          'X-Client'      => 'wordpress/' . ATAI_VERSION,
+          'X-Site-Url'    => home_url()
+        ),
+        'timeout'       => 15
       )
     );
 
     if ( ! is_array( $response ) || is_wp_error( $response ) ) {
+      $this->last_account_error_type = 'transport';
       return false;
     }
 
     /**
      * Response code is not 2xx
      */
-    if ( substr( wp_remote_retrieve_response_code( $response ), 0, 1 ) != '2' ) {
+    $response_code = (int) wp_remote_retrieve_response_code( $response );
+    if ( substr( (string) $response_code, 0, 1 ) != '2' ) {
+      $this->last_account_error_type = in_array( $response_code, array( 401, 403 ), true ) ? 'auth' : 'http';
       return false;
     }
 
     $response = json_decode( wp_remote_retrieve_body( $response ), true );
+    if ( ! is_array( $response ) || ! isset( $response['usage'], $response['usage_limit'] ) ) {
+      $this->last_account_error_type = 'decode';
+      return false;
+    }
+
     $account = array(
       'plan'          => 'Free Trial',
       'expires_at'    => 'never',
       'usage'         => $response['usage'],
       'quota'         => $response['usage_limit'],
-      'available'     => ($response['usage_limit'] > $response['usage']) ? $response['usage_limit'] - $response['usage'] : 0,
+      'whitelabel'    => $response['whitelabel'] ?? false,
+      'available'     => ( $response['usage_limit'] > $response['usage'] ) ? $response['usage_limit'] - $response['usage'] : 0,
     );
 
     // Plan is other than Free Trial
@@ -101,53 +146,111 @@ class ATAI_API {
   }
 
   /**
+   * Get the last account lookup error type.
+   *
+   * @since 1.10.30
+   * @access public
+   *
+   * @return string|null
+   */
+  public function get_last_account_error_type() {
+    return $this->last_account_error_type;
+  }
+
+  /**
    * Get alt text for image.
    *
    * @since 1.0.0
    * @access public
    *
-   * @param string  $attachment_id  ID of the image to request alt text for.
-   * @param string  $attachment_url  URL of the image to request alt text for.
+   * @param string      $attachment_id  ID of the image to request alt text for (or NULL to use just URL).
+   * @param string      $attachment_url URL of the image to request alt text for.
+   * @param array       $api_options    API request options.
+   * @param int|null    $response_code  HTTP response code (passed by reference).
+   * @param string|null $error_code     Structured API error code (passed by reference).
+   *
+   * @return array|string|false
    */
-  public function create_image( $attachment_id, $attachment_url, $api_options ) {
-    if ( get_option( 'atai_public', 'no' ) === 'yes' ) {
+  public function create_image( $attachment_id, $attachment_url, $api_options, &$response_code, &$error_code = null ) {
+    $error_code = null;
+
+    if ( empty($attachment_id) || ATAI_Utility::get_setting( 'atai_public' ) === 'yes' ) {
       // If the site is public, get ALT by sending the image URL to the server
       $body = array(
         'webhook_url' => '',
-        'lang' => get_option( 'atai_lang', 'en' ),
-        'timeout_secs' => 15,
         'image' => array(
           'url' => $attachment_url
         )
       );
     } else {
       // If the site is private, get ALT by sending the image file (base64) to the server
-      $body = array(
-        'lang' => get_option( 'atai_lang', 'en' ),
-        'timeout_secs' => 15,
-        'image' => array(
-          'raw' => base64_encode( file_get_contents( get_attached_file( $attachment_id ) ) )
-        )
-      );
+      $file_path = get_attached_file( $attachment_id );
+      
+      // Validate file exists and is readable before attempting to read
+      if ( ! $file_path || ! file_exists( $file_path ) || ! is_readable( $file_path ) ) {
+        // Fallback to URL for offloaded media (S3, Cloudinary, etc.)
+        if ( ! empty( $attachment_url ) ) {
+          error_log( "ATAI: File not accessible for attachment {$attachment_id}" ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
+          $body = array(
+            'webhook_url' => '',
+            'image' => array(
+              'url' => $attachment_url
+            )
+          );
+        } else {
+          error_log( "ATAI: Attachment #{$attachment_id}: Local file not accessible and no URL available." ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
+          return false;
+        }
+      } else {
+        // Use WordPress functions when possible, with error handling
+        $file_contents = @file_get_contents( $file_path );
+        if ( $file_contents === false ) {
+          // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log, QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
+          error_log( "ATAI: Failed to read file for attachment {$attachment_id}" );
+          return false;
+        }
+
+        $encoded_content = @base64_encode( $file_contents );
+        if ( $encoded_content === false ) {
+          // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log, QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
+          error_log( "ATAI: Failed to encode file for attachment {$attachment_id}" );
+          return false;
+        }
+
+        $body = array(
+          'image' => array(
+            'raw' => $encoded_content
+          )
+        );
+
+        // Clean up memory immediately after encoding
+        unset( $file_contents, $encoded_content );
+      }
     }
 
     $body = array_merge( $body, $api_options );
+    $timeout_secs = intval(ATAI_Utility::get_setting( 'atai_timeout', 20 ));
     $response = wp_remote_post(
       $this->base_url . '/images',
       array(
         'headers'       => array(
           'Content-Type'  => 'application/json',
-          'X-Api-Key'     => $this->api_key
+          'X-Api-Key'     => $this->api_key,
+          'X-Client'      => 'wordpress/' . ATAI_VERSION,
+          'X-Site-Url'    => home_url()
         ),
-        'timeout' => 15,
+        'timeout' => $timeout_secs,
         'body'          => wp_json_encode( $body )
       )
     );
+    $response_code = wp_remote_retrieve_response_code( $response );
 
-    $attachment_edit_url = get_edit_post_link( $attachment_id );
+    $attachment_edit_url = empty($attachment_id) ? $attachment_url : get_edit_post_link( $attachment_id );
 
     if ( ! is_array( $response ) || is_wp_error( $response ) ) {
-      error_log( print_r( $response, true ) );
+      if ( defined( 'ATAI_DEBUG' ) && ATAI_DEBUG ) {
+        error_log( print_r( $response, true ) ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Conditional debug logging
+      }
 
       ATAI_Utility::log_error(
         sprintf(
@@ -161,8 +264,9 @@ class ATAI_API {
       return false;
     }
 
-    $response_code = wp_remote_retrieve_response_code( $response );
     $response_body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+    $error_code = atai_api_error_code( $response_body );
 
     if ( $response_code == '422' ) {
       $error_message = '';
@@ -173,7 +277,9 @@ class ATAI_API {
       }
 
       if ( $error_message === 'account has insufficient credits' ) {
-        error_log( print_r( $response, true ) );
+        if ( defined( 'ATAI_DEBUG' ) && ATAI_DEBUG ) {
+          error_log( print_r( $response, true ) ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Conditional debug logging
+        }
 
         ATAI_Utility::log_error(
           sprintf(
@@ -185,12 +291,35 @@ class ATAI_API {
           )
         );
 
-        set_transient( 'atai_insufficient_credits', TRUE, MONTH_IN_SECONDS );
+        if ( ATAI_Utility::get_setting( 'atai_no_credit_warning' ) != 'yes' ) {
+          set_transient( 'atai_insufficient_credits', TRUE, MONTH_IN_SECONDS );
+        }
 
         return 'insufficient_credits';
       }
 
-      error_log( print_r( $response, true ) );
+      // Check if error indicates URL access issues (when site is marked as public but URLs aren't accessible)
+      if ( ATAI_Utility::get_setting( 'atai_public' ) === 'yes' && 
+           ( strpos( strtolower( $error_message ), 'unable to access' ) !== false || 
+             strpos( strtolower( $error_message ), 'url not accessible' ) !== false ||
+             strpos( strtolower( $error_message ), 'cannot fetch' ) !== false ||
+             strpos( strtolower( $error_message ), 'failed to fetch' ) !== false ||
+             strpos( strtolower( $error_message ), 'failed to open' ) !== false ||
+             strpos( strtolower( $error_message ), 'tcp connection' ) !== false ||
+             strpos( strtolower( $error_message ), 'getaddrinfo' ) !== false ||
+             strpos( strtolower( $error_message ), 'name or service not known' ) !== false ||
+             strpos( strtolower( $error_message ), 'image url' ) !== false ) ) {
+        
+        // Set a transient to show the suggestion
+        set_transient( 'atai_url_access_suggestion_' . get_current_user_id(), array(
+          'error' => $error_message,
+          'attachment_id' => $attachment_id
+        ), 3600 );
+        
+        return 'url_access_error';
+      }
+
+      error_log( print_r( $response, true ) ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
 
       ATAI_Utility::log_error(
         sprintf(
@@ -203,8 +332,39 @@ class ATAI_API {
       );
 
       return false;
+    } elseif ( substr( $response_code, 0, 1 ) == '4' && ATAI_Utility::get_setting( 'atai_public' ) === 'yes' ) {
+      // 4xx errors when site is marked as public likely indicate URL access issues
+      error_log( print_r( $response, true ) ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
+      
+      // Extract error message if available
+      $error_message = '';
+      if ( isset( $response_body['message'] ) ) {
+        $error_message = $response_body['message'];
+      } elseif ( isset( $response_body['error'] ) ) {
+        $error_message = $response_body['error'];
+      } else {
+        $error_message = sprintf( 'HTTP %d error', (int) $response_code );
+      }
+
+      ATAI_Utility::log_error(
+        sprintf(
+          '[%d] <a href="%s" target="_blank">Image #%d</a>: %s',
+          (int) $response_code,
+          esc_url( $attachment_edit_url ),
+          (int) $attachment_id,
+          esc_html( $error_message )
+        )
+      );
+
+      // Set a transient to show the suggestion
+      set_transient( 'atai_url_access_suggestion_' . get_current_user_id(), array(
+        'error' => $error_message,
+        'attachment_id' => $attachment_id
+      ), 3600 );
+      
+      return 'url_access_error';
     } elseif ( substr( $response_code, 0, 1 ) != '2' ) {
-      error_log( print_r( $response, true ) );
+      error_log( print_r( $response, true ) ); // phpcs:ignore QITStandard.PHP.DebugCode.DebugFunctionFound -- Production error logging
 
       ATAI_Utility::log_error(
         sprintf(
@@ -221,128 +381,5 @@ class ATAI_API {
 
     return $response_body;
   }
-
-  /**
-   * Register API endpoint for webhook notification callback
-   *
-   * @since 1.0.5
-   * @access public
-   */
-  public function register_webhook_endpoint() {
-    register_rest_route( 'alttext-ai', '/notification', array(
-      'methods' => 'POST',
-      'callback' => [ $this, 'handle_webhook_notification' ],
-      'permission_callback' => '__return_true',
-    ) );
-  }
-
-  /**
-   * Register webhook notification callback URL in AltText.ai.
-   *
-   * @since 1.0.5
-   * @access public
-   */
-  public function send_webhook_url( $action = 'register' ) {
-    $webhook_url = '';
-
-    if ( $action === 'register' ) {
-      $webhook_url = get_rest_url( null, 'alttext-ai/notification' );
-    }
-
-    $body = wp_json_encode( array(
-      'account' => array(
-        'webhook_url' => $webhook_url
-      )
-    ) );
-
-    $response = wp_remote_request(
-      $this->base_url . '/account',
-      array(
-        'method'        => 'PUT',
-        'headers'       => array(
-          'Content-Type'  => 'application/json',
-          'X-Api-Key'     => $this->api_key
-        ),
-        'body'          => $body
-      )
-    );
-
-    if ( ! is_array( $response ) || is_wp_error( $response ) ) {
-      return false;
-    }
-
-    $response_code = wp_remote_retrieve_response_code( $response );
-
-    /**
-     * Response code is not 2xx
-     */
-    if ( substr( $response_code, 0, 1 ) != '2' ) {
-      return false;
-    }
-
-    $response = json_decode( wp_remote_retrieve_body( $response ), true );
-
-    if ( is_array( $response['errors'] ) && count( $response['errors'] ) ) {
-      if ( isset( $response['webhook_url'] ) ) {
-        return 'Invalid webhook URL.';
-      }
-
-      return false;
-    }
-
-    return $response['webhook_url'] === $webhook_url;
-  }
-
-  /**
-   * Handle payload sent by AltText.ai webhook notification
-   *
-   * @since 1.0.5
-   * @access public
-   *
-   * @param WP_REST_Request $request  The webhook notification request object
-   */
-  public function handle_webhook_notification( WP_REST_Request $request ) {
-    $notification = $request->get_json_params();
-
-    if ( $notification['event'] !== 'reviewed' ) {
-      return array(
-        'status' => 'error',
-        'message' => 'Invalid event.',
-      );
-    }
-
-    $args = array(
-      'post_type' => 'attachment',
-      'post_status' => 'inherit',
-      'fields' => 'ids',
-      'posts_per_page' => 1,
-      'meta_query' => array(
-        array(
-          'key' => '_atai_asset_id',
-          'value' => $notification['data']['images'][0]['asset_id'],
-        )
-      )
-    );
-    $attachments = new WP_Query( $args );
-
-    if ( ! $attachments->have_posts() ) {
-      return array(
-        'status' => 'error',
-        'message' => 'No image found.',
-      );
-    }
-
-    $attachment_id = null;
-
-    while ( $attachments->have_posts() ) {
-      $attachments->the_post();
-      $attachment_id = get_the_ID();
-      update_post_meta( $attachment_id, '_wp_attachment_image_alt', $notification['data']['images'][0]['alt_text'] );
-    }
-
-    return array(
-      'status' => 'success',
-      'message' => 'Updated Image #' . $attachment_id,
-    );
-  }
 }
+} // End if class_exists check
